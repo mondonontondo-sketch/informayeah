@@ -1,4 +1,4 @@
-const C="informayeah-v3";
+const C="informayeah-v4";
 const SHELL=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "img/ac_0.jpg", "img/ac_1.jpg", "img/cc_0.jpg", "img/cc_1.jpg", "img/cp_0.jpg", "img/cp_1.jpg", "img/cr_0.jpg", "img/cr_1.jpg", "img/gb_0.jpg", "img/gb_1.jpg", "img/hf_0.jpg", "img/hf_1.jpg", "img/iw_0.jpg", "img/iw_1.jpg", "img/mc_0.jpg", "img/mc_1.jpg", "img/nr_0.jpg", "img/nr_1.jpg", "img/pu_0.jpg", "img/pu_1.jpg", "img/qb_0.jpg", "img/qb_1.jpg", "img/qc_0.jpg", "img/qc_1.jpg", "img/qo_0.jpg", "img/qo_1.jpg", "img/qs_0.jpg", "img/qs_1.jpg", "img/qw_0.jpg", "img/qw_1.jpg", "img/qz_0.jpg", "img/qz_1.jpg", "img/rc_0.jpg", "img/rc_1.jpg", "img/rl_0.jpg", "img/rl_1.jpg", "img/sj_0.jpg", "img/sj_1.jpg", "img/sq_0.jpg", "img/sq_1.jpg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});

@@ -640,6 +640,8 @@ body{background:var(--paper);font-family:"Inter Tight",Urbanist,system-ui,sans-s
 .artc{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
 .artc button{min-height:46px;padding:0 18px;border-radius:99px;background:var(--s2);color:#fff;font-size:15.5px;font-weight:500;display:inline-flex;align-items:center;gap:10px}
 .artc button::before{content:"";width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}
+.artc button i{font-style:normal;margin-left:2px;opacity:.6;padding:0 2px}
+.artnew{display:flex;gap:8px;width:100%;margin-top:6px}.artnew input{flex:1;min-height:46px;border:0;border-radius:99px;background:#26262a;color:#fff;padding:0 16px;font:inherit;font-size:16px}.artnew button{min-height:46px;padding:0 18px;border-radius:99px;background:#fff!important;color:#111!important;font-weight:600}.artnew button::before{display:none}
 .artc button[aria-pressed=true]{background:var(--lime);color:#111}.artc button[aria-pressed=true]::before{box-shadow:none;background:#111}
 #artSheet .mu{margin-top:6px}.leg .hint{margin-left:auto;color:#8e8e94}.leg span:nth-child(2) i{background:var(--lime)!important}
 .ses .big{font-size:clamp(50px,8.5vw,120px)!important;line-height:.92}
@@ -1281,13 +1283,19 @@ renderAll();requestAnimationFrame(loop);
   const dc=()=>{const pl=PLAN(sel),L=pl.main?pl.main.list:pl.mob.map(m=>m[0]),f=L.find(id=>EX[id].ph);
   T("dcImg",f?`<img src="img/${EX[f].ph}_0.jpg" alt="">`:"",1);T("dcT",$("hTitle").textContent);T("dcTag",DAYS[sel][0]+" "+dateOf(sel).getDate()+(pl.main?" · Scheda "+DAYS[sel][2]:" · Recupero"))};
  new MutationObserver(dc).observe($("hStats"),{childList:true,subtree:true,characterData:true});dc();
- const ARTS=[["bjj","BJJ"],["thai","Muay Thai"],["mma","MMA"],["boxe","Boxe"]];
+ const ARTS=[["chi","Strong Chi"],["bjj","BJJ"],["thai","Muay Thai"],["mma","MMA"],["boxe","Boxe"],["shaolin","Shaolin"],["qigong","Qigong"],["palestra","Palestra"],["corsa","Corsa"],["nuoto","Nuoto"],["camminata","Camminata"],["stretching","Stretching"]];
  const AS=()=>store.get("arts",{});
  const sheet=$("artSheet");
  let curK=null,cur=null;
- const drawC=()=>{$("artC").innerHTML=[["tr","Allenamento InFormaYeah"],...ARTS].map(([k,n])=>`<button data-a="${k}" aria-pressed="${cur.has(k)}">${n}</button>`).join("")};
+ let CUS=store.get("artsCustom",[]);
+ const ALL=()=>[...ARTS,...CUS];
+ const SHORT={bjj:"BJJ",thai:"THAI",mma:"MMA",boxe:"BOXE",altro:"ALTRO",chi:"CHI",shaolin:"SHAOLIN",qigong:"QIGONG",palestra:"PALESTRA",corsa:"CORSA",nuoto:"NUOTO",camminata:"CAMMINATA",stretching:"STRETCH"};
+ const lbl=x=>SHORT[x]||((ALL().find(a=>a[0]===x)||[,x.replace(/^c_/,"")])[1]).toUpperCase().slice(0,10);
+ const escA=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+ const drawC=()=>{$("artC").innerHTML=[["tr","Allenamento InFormaYeah"],...ALL()].map(([k,n])=>`<button data-a="${escA(k)}" aria-pressed="${cur.has(k)}">${escA(n)}${k.startsWith("c_")?`<i data-del="${escA(k)}" aria-label="Togli ${escA(n)} dalla lista">×</i>`:""}</button>`).join("")+`<form class="artnew" id="artNew"><input id="artNewIn" maxlength="24" placeholder="Nuova attività" aria-label="Nuova attività"><button type="submit">Aggiungi</button></form>`;
+  $("artNew").onsubmit=ev=>{ev.preventDefault();const n=$("artNewIn").value.trim();if(!n)return;const ex=ALL().find(a=>a[1].toLowerCase()===n.toLowerCase());const k=ex?ex[0]:"c_"+n.toLowerCase().replace(/[^a-z0-9àèéìòù]+/g,"-").slice(0,20)+"-"+Date.now().toString(36).slice(-3);if(!ex){CUS.push([k,n]);store.set("artsCustom",CUS)}cur.add(k);drawC()}};
  const closeA=()=>{sheet.hidden=true};
- document.addEventListener("click",e=>{if(sheet.hidden)return;const x=e.target.closest("#artX");if(x||e.target===sheet){closeA();return}const b=e.target.closest("#artC [data-a]");if(b&&cur){const k=b.dataset.a;cur.has(k)?cur.delete(k):cur.add(k);drawC()}},true);
+ document.addEventListener("click",e=>{if(sheet.hidden)return;const x=e.target.closest("#artX");if(x||e.target===sheet){closeA();return}const dl=e.target.closest("#artC [data-del]");if(dl){e.preventDefault();e.stopPropagation();const k=dl.dataset.del;CUS=CUS.filter(a=>a[0]!==k);store.set("artsCustom",CUS);cur.delete(k);drawC();return}if(e.target.closest("#artNew"))return;const b=e.target.closest("#artC [data-a]");if(b&&cur){const k=b.dataset.a;cur.has(k)?cur.delete(k):cur.add(k);drawC()}},true);
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeA()});
  $("artOk").onclick=()=>{const lg=LOG(),as=AS(),dt=new Date(curK.y,curK.m,curK.d),k=ymd(dt);
   if(cur.has("tr"))lg[k]={w:(lg[k]&&lg[k].w)||DAYS[(dt.getDay()+6)%7][2],done:true};else delete lg[k];
@@ -1299,7 +1307,7 @@ renderAll();requestAnimationFrame(loop);
   $("artT").textContent=DAYS[(dt.getDay()+6)%7][0]+" "+d+" "+MESI[dt.getMonth()];drawC();sheet.hidden=false});
  const deco=()=>{const as=AS(),y=cm.getFullYear(),m=cm.getMonth();let na=0;
   document.querySelectorAll("#mon .c:not(.o)").forEach(c=>{const d=parseInt(c.textContent,10),k=ymd(new Date(y,m,d)),a=as[k];
-   if(a&&a.length){na++;c.classList.add("ax");if(!c.querySelector(".at"))c.insertAdjacentHTML("beforeend",`<em class="at">${a.map(x=>({bjj:"BJJ",thai:"THAI",mma:"MMA",boxe:"BOXE",altro:"ALTRO",chi:"CHI"})[x]).join(" ")}</em>`)}});
+   if(a&&a.length){na++;c.classList.add("ax");if(!c.querySelector(".at"))c.insertAdjacentHTML("beforeend",`<em class="at">${a.map(x=>escA(lbl(x))).join(" ")}</em>`)}});
   const n=document.querySelectorAll("#mon .c.f,#mon .c.s").length;
   const t=n+(n===1?" allenamento":" allenamenti")+(na?" · "+na+(na===1?" giorno di sport":" giorni di sport"):"");if($("cCnt2").textContent!==t)$("cCnt2").textContent=t};
  new MutationObserver(deco).observe($("mon"),{childList:true});deco();
