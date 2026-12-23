@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>InFormaYeah</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' rx='28' fill='%23111'/><circle cx='31' cy='87' r='11' fill='%23d4ff3a'/><path d='M44 24h19l13 25 13-25h19L86 66v32H67V66z' fill='%23d4ff3a'/></svg>">
+<meta name="claude:search" content="App per allenamento calisthenics a casa senza attrezzi, con scheda settimanale e riscaldamento diverso ogni giorno. Ogni esercizio ha una figura animata, foto reali di riferimento in bianco e nero e un link a video tutorial. Un timer guida la sessione con countdown sonoro, scritta PAUSA nel recupero e un calendario mensile con la spunta dei giorni allenati.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Barlow+Condensed:wght@800&family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--s1:#141416;--s2:#1c1c1f;--s3:#26262a;--ink:#f4f3ef;--mute:#8e8e94;--line:rgba(255,255,255,.08);--ac:#d4ff3a;--on:#fff;--r:26px;}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-weight:600;line-height:1.02;margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;background:none;padding:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.app{max-width:620px;margin:0 auto;padding:0 16px 60px}
+svg.fg{display:block;width:100%;height:100%;overflow:visible}
+svg.fg g{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.xf{position:relative;overflow:hidden}.xf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.08)}
+.xf img+img{animation:xf 3.2s ease-in-out infinite}
+@keyframes xf{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+.glow{background:radial-gradient(60% 55% at 50% 58%,color-mix(in srgb,var(--c,var(--ac)) 70%,transparent),transparent 72%),var(--s2)}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--s2);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;fill:currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="InFormaYeah">
+</head>
+<body>
+<div class="app">
+
+<style>
+.bar{display:flex;align-items:center;gap:12px;padding:16px 0 14px;padding-top:max(16px,env(safe-area-inset-top))}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.logo svg{width:26px;height:26px}
+.bar .t{flex:1;display:grid}
+.bar small{color:var(--mute);font-size:13px;font-weight:500}
+.bar b{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.dates{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity}
+.dates::-webkit-scrollbar{display:none}
+.dates button{flex:1 0 64px;min-width:64px;height:92px;border-radius:20px;background:var(--s1);display:grid;justify-items:center;align-content:center;gap:2px;position:relative;scroll-snap-align:start;border:1.5px solid transparent;transition:background .2s,border-color .2s}
+.dates .dn{font-size:28px;font-weight:300;line-height:1}
+.dates b{font-size:12px;font-weight:500;color:var(--mute)}
+.dates .lt{font-size:11px;font-weight:700;color:var(--on2,#111);background:var(--c);border-radius:6px;padding:2px 6px;margin-top:4px;line-height:1.2}
+.dates .ck{position:absolute;top:7px;right:7px;width:16px;height:16px;border-radius:50%;display:none;place-items:center;background:var(--c)}
+.dates .ck svg{width:10px;height:10px;fill:none;stroke:var(--on2,#111);stroke-width:3.4}
+.dates .st .ck{display:grid;background:transparent;box-shadow:inset 0 0 0 1.5px var(--c)}
+.dates .st .ck svg{stroke:var(--c)}
+.dates .dn2 .ck{background:var(--c)}
+.dates .dn2 .ck svg{stroke:var(--on2,#111)}
+.dates .today b{color:var(--ink)}
+.dates [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dates [aria-pressed=true] b{color:#555}
+</style>
+<header class="tbar"><a class="brand" href="#hero" aria-label="InFormaYeah"><svg viewBox="0 0 108 100" aria-hidden="true" class="mk"><circle cx="19" cy="81" r="13" fill="var(--lime)"/><path d="M34 6h22l15 29 15-29h22L82 55v39H60V55z" fill="currentColor"/></svg><span class="wm">InForma<em>Yeah</em></span></a>
+  <nav class="tnav" aria-label="Sezioni"><a href="#hero">Oggi</a><a href="#week">Settimana</a><a href="#secMain">Esercizi</a><a href="#secQi">Qigong</a><a href="#strongChi">Strong Chi</a><a href="#calSec">Calendario</a></nav>
+  <div class="tact"><span id="hello" class="hello" hidden></span><button class="tlink" id="setBtn">Impostazioni</button><button class="lpill" data-go>Allenati</button></div>
+</header>
+
+
+
+<style>
+.hero{position:relative;margin-top:16px;border-radius:32px;overflow:hidden;background:var(--s1);min-height:560px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.hbg{position:absolute;inset:0;z-index:-2}
+.hbg.xf img{opacity:.42}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 45% at 70% 30%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 70%),linear-gradient(180deg,rgba(11,11,12,.1) 20%,rgba(11,11,12,.85) 70%,var(--s1))}
+.hfig{position:absolute;top:22px;right:8px;width:62%;aspect-ratio:4/3;color:#fff;filter:drop-shadow(0 10px 30px rgba(0,0,0,.4))}
+.htxt{padding:0 22px 16px;margin-top:220px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.hero h2{font-size:clamp(46px,13vw,72px);font-weight:600;margin:12px 0 8px;text-transform:uppercase;line-height:.92}
+.focus{margin:0;color:#c9c9cd;font-size:16px;max-width:34ch}
+.hcard{margin:4px 10px 10px;background:var(--ink);color:#111;border-radius:24px;padding:18px 18px 16px}
+.stats{display:flex;gap:0;margin-bottom:10px}
+.stats div{flex:1;display:grid;padding-right:10px}
+.stats div+div{padding-left:14px;border-left:1px solid #dedcd6}
+.stats b{white-space:nowrap;font-size:30px;font-weight:300;line-height:1;letter-spacing:-.03em}
+.stats small{font-size:12.5px;color:#6b6b70;margin-top:4px;font-weight:500}
+.tip{margin:6px 0 12px;font-size:14px;color:#55555a;line-height:1.4}
+.tip:empty{display:none}
+.startbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;background:#111;color:#fff;min-height:58px;font-size:18px;font-weight:700;letter-spacing:.01em;transition:transform .12s}
+.startbtn:active{transform:scale(.98)}
+.startbtn i{width:30px;height:30px;border-radius:50%;background:var(--ac);display:grid;place-items:center}
+.startbtn svg{width:14px;height:14px;fill:var(--on)}
+.hph{display:none}
+</style>
+<main class="lay"><div class="lcol">
+<section class="thero" id="hero">
+  <div class="hbg" id="hBg"></div><div class="hshade"></div>
+  <div class="hfig" id="hFig" hidden></div><div id="hPh" class="hph" hidden></div>
+  <div class="hrow">
+    <div class="hside"><div class="mix" role="group" aria-label="Cosa fai oggi"><button data-mx="cal">Calisthenics</button><button data-mx="qi">Qigong</button><button data-mx="st">Stretching</button></div>
+    <button class="wcard" data-go><span class="wtop"><span class="av" id="mdAv"></span><span class="wn"><b id="mdCal"></b><small id="mdMix">sessione di oggi</small></span></span><span class="wt" id="mdCalT"></span></button>
+    <button class="lpill xl wide" id="start">Avvia sessione quotidiana <i><svg viewBox="0 0 24 24"><path d="M8 6h10v10h-2V9.4l-9.3 9.3-1.4-1.4L14.6 8H8z"/></svg></i></button></div>
+    <div class="htop">
+    <h1>Più forte.<br>Più mobile.<br>Più costante.</h1>
+    
+    <div class="qt" id="qt"><button data-tg="tgSnd">Suoni</button><button data-tg="tgWarm" id="qtWarm">Riscaldamento</button></div>
+    <div hidden><span id="hDay"></span><span id="hTitle"></span><div id="hStats"></div><p id="hFocus"></p><p id="hTip"></p></div>
+  </div>
+  </div>
+</section>
+<nav class="dates" id="week" aria-label="Giorni della settimana"></nav>
+</div><div class="rcol">
+
+<style>
+.blk{margin-top:30px}
+.blk[hidden]{display:none}
+.bh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.bh h3{font-size:24px;font-weight:600}
+.bh span{color:var(--mute);font-size:13.5px;text-align:right}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 62%;max-width:250px;scroll-snap-align:start;position:relative;border-radius:var(--r);overflow:hidden;background:var(--s1);text-align:left;display:flex;flex-direction:column;aspect-ratio:3/4.1;isolation:isolate}
+.wide .card{flex-basis:74%;max-width:300px}
+.media{position:absolute;inset:0;z-index:-1}
+.media .fig{position:absolute;left:8%;right:8%;top:22%;bottom:22%;color:#fff}
+.media.ph .xf{position:absolute;inset:0}
+.media.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.25) 34%,transparent 48%,transparent 55%,rgba(0,0,0,.85))}
+.stk{position:absolute;right:10px;bottom:56px;width:44%;aspect-ratio:1;border-radius:50%;background:rgba(20,20,22,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;padding:3%;z-index:2}
+.ctop{display:flex;justify-content:space-between;align-items:start;gap:8px;padding:14px 14px 0}
+.ctop h4{margin:0;font-size:18px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.ctop small{display:block;color:rgba(255,255,255,.65);font-size:12.5px;margin-top:3px;font-weight:500}
+.arr{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.arr svg{width:12px;height:12px;fill:currentColor}
+.cbot{margin-top:auto;padding:0 14px 14px;display:flex;align-items:center;gap:8px}
+.dur{font-size:14px;font-weight:700;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:7px 11px;border-radius:99px;white-space:nowrap}
+.dur.x{background:var(--ac);color:var(--on)}
+.num{font-size:13px;color:rgba(255,255,255,.6);font-weight:600}
+</style>
+<section class="dcover" id="dCover" aria-live="polite"><div class="xf" id="dcImg"></div><span class="dctag" id="dcTag"></span><h2 id="dcT"></h2></section>
+<section class="blk" id="secWarm"><div class="bh"><h3 id="wTitle">Riscaldamento</h3><span id="wSub"></span></div><div class="rail" id="gWarm"></div></section>
+<section class="blk wide" id="secMain"><div class="bh"><h3 id="mTitle"></h3><span id="mSub"></span></div><div class="rail" id="gMain"></div></section>
+<section class="blk" id="secAbs" hidden><div class="bh"><h3 id="aTitle"></h3><span id="aSub"></span></div><div class="rail" id="gAbs"></div></section>
+<section class="blk" id="secMob"><div class="bh"><h3 id="oTitle"></h3><span id="oSub"></span></div><div class="rail" id="gMob"></div></section>
+<style>
+.qtop{border-radius:var(--r);padding:20px;background:radial-gradient(80% 70% at 85% 0%,rgba(212,255,58,.45),transparent 70%),var(--s1);display:grid;gap:16px;margin-bottom:14px}
+.qk{font-size:13px;color:#bcbcc1;font-weight:600}
+.qtop h3{font-size:clamp(34px,9vw,48px);font-weight:600;text-transform:uppercase;margin:4px 0 6px;letter-spacing:-.02em}
+.qtop p{margin:0;color:#cfcfd3;font-size:15px}
+.qbar{height:44px;border-radius:14px;background:var(--s2);margin:16px 0 6px;overflow:hidden;position:relative}
+.qbar i{display:block;height:100%;background:#d4ff3a;width:0;transition:width .4s;border-radius:14px}
+.qcnt{font-size:13.5px!important;color:var(--mute)!important}
+.qact{display:grid;gap:10px}
+.qbtn{border-radius:999px;background:#d4ff3a;color:#111;min-height:56px;padding:0 22px;font-size:18px;font-weight:700}
+.qbtn2{border-radius:999px;background:var(--s2);min-height:50px;font-weight:600;font-size:15px}
+.qctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
+.qctl .tg{border:0;min-height:44px;gap:10px;justify-content:flex-start}
+.qctl .tg span{order:-1}
+.qctl .tg input:checked+span{background:#d4ff3a}
+.qctl button{color:#cfcfd3;text-decoration:underline;text-underline-offset:3px;min-height:44px;font-size:14px}
+.qctl button:disabled{opacity:.35;cursor:default}
+.qtip{margin:14px 0 0;font-size:14.5px;color:#bcbcc1}
+.qhist{margin-top:14px}.qhist summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.qhist ol{list-style:none;margin:0;padding:0;font-size:14px}.qhist li{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);color:#cfcfd3}
+</style>
+<section class="blk qi" id="secQi"><div class="bh"><h3>Qigong quotidiano</h3><span>Opzionale · ogni giorno</span></div>
+  <div class="qtop">
+    <div><span class="qk">Fase <span id="qN">1</span> di <span id="qNt">7</span> · <span id="qWk"></span></span><h3 id="qName"></h3><p id="qFocus"></p><div class="qbar"><i id="qBar"></i></div><p class="qcnt" id="qCnt"></p></div>
+    <div class="qact"><button class="qbtn" id="qStart">Avvia Qigong · <span id="qMin"></span></button><button class="qbtn2" id="qShort">Sessione breve · 10 min</button>
+      <div class="qctl"><label class="tg">Blocca progressione<input type="checkbox" id="qLock"><span></span></label><button id="qRep">Ripeti fase</button><button id="qPrev">Fase precedente</button></div></div>
+  </div>
+  <div class="rail" id="gQi"></div>
+  <p class="qtip"><b style="color:#fff">Quando:</b> meglio a fine allenamento come defaticamento (attivalo nelle impostazioni), oppure da solo al mattino o la sera. Prima dell'allenamento no: le posizioni statiche lunghe non scaldano i muscoli. Lento, fluido, respiro naturale.</p>
+  <details class="qhist"><summary>Storico sessioni</summary><ol id="qHist"></ol></details>
+  <p class="fine">Le durate salgono da sole ogni 14 sessioni complete (massimo una al giorno). Sessioni brevi, interrotte o con esercizi saltati si registrano ma non fanno avanzare. Se senti dolore, vertigini o troppa fatica, fermati o fai la sessione breve.</p>
+  <p class="fine">Foto Qigong: Wikimedia Commons, licenze Creative Commons, in bianco e nero e ritagliate. Autore e licenza nella scheda di ogni esercizio.</p>
+</section>
+
+<style>
+.panel{background:var(--s1);border-radius:var(--r);padding:18px}
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.calh strong{flex:1;font-size:17px;font-weight:600;text-transform:capitalize}
+.calh button{width:40px;height:40px;border-radius:50%;background:var(--s2);display:grid;place-items:center}
+.calh svg{width:16px;height:16px;fill:currentColor}
+.mon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.mon .h{font-size:12px;color:var(--mute);font-weight:600;padding:2px 0 4px}
+.mon .c{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;position:relative;font-size:15px;background:var(--s2);font-weight:500}
+.mon .c.o{background:transparent}
+.mon .c.t{box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:700}
+.mon .c.s{box-shadow:inset 0 0 0 1.5px var(--cc);color:var(--ink)}
+.mon .c.f{background:var(--cc);color:var(--co)}
+.mon .c svg{position:absolute;right:4px;top:4px;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:3.4}
+.mon .c.s svg{color:var(--cc)}
+.mon .qd{position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--qc,#d4ff3a)}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:14px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px}
+.cnt{display:flex;align-items:baseline;gap:8px;margin:4px 0 14px}
+.cnt b{font-size:52px;font-weight:300;line-height:1;letter-spacing:-.04em}
+.cnt span{color:var(--mute);font-size:14px}
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wl li:last-child{border:0}
+.wl .d{width:92px;color:var(--mute);font-size:14px}
+.wl .n{flex:1;font-weight:600}
+.wl .m{font-weight:300;font-size:18px}
+.lt2{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;font-weight:700;font-size:13px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;align-items:baseline;color:var(--mute)}
+.steps b{font-size:18px;font-weight:600}
+.steps li.cur{color:var(--ink)}.steps li.cur b{color:var(--ac)}
+.l{margin:0;padding-left:18px;display:grid;gap:6px;color:#cfcfd3}
+.fine{color:var(--mute);font-size:13.5px;margin:14px 0 0}
+.credit{color:var(--mute);font-size:12.5px;margin-top:26px}
+.blk h3.sm{font-size:20px;margin-bottom:12px}
+</style>
+<section class="chi" id="strongChi" aria-labelledby="chiT">
+ <div class="chihead">
+  <div class="chimark" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><g stroke="currentColor" stroke-width="1.5" opacity=".6"><line x1="60" y1="6" x2="60" y2="14" transform="rotate(0 60 60)"/><line x1="60" y1="6" x2="60" y2="14" transform="rotate(45 60 60)"/><line x1="60" y1="6" x2="60" y2="14" transform="rotate(90 60 60)"/><line x1="60" y1="6" x2="60" y2="14" transform="rotate(135 60 60)"/><line x1="60" y1="6" x2="60" y2="14" transform="rotate(180 60 60)"/><line x1="60" y1="6" x2="60" y2="14" transform="rotate(225 60 60)"/><line x1="60" y1="6" x2="60" y2="14" transform="rotate(270 60 60)"/><line x1="60" y1="6" x2="60" y2="14" transform="rotate(315 60 60)"/></g><circle class="chidot" cx="60" cy="10" r="5" fill="var(--lime)"/></svg></div>
+  <div><h2 id="chiT">STRONG<br>CHI</h2><p class="chisub">Arti marziali interne ed esterne cinesi come allenamento atletico: posizioni, spirali, cerchio, potenza.</p></div>
+ </div>
+ <div class="chitoday" id="chiToday"></div>
+ <div class="chibar"><button class="chitab" data-ct="lib" aria-pressed="true">Libreria</button><button class="chitab" data-ct="rout" aria-pressed="false">Allenamenti</button><button class="chitab" data-ct="flow" aria-pressed="false">I miei flow <span id="chiFlowN"></span></button><button class="chitab" data-ct="prog" aria-pressed="false">Progressi</button></div>
+ <div class="chipane" id="chiLib">
+  <div class="chifil" id="chiFil"></div>
+  <p class="chicount" id="chiCount"></p>
+  <div class="chigrid" id="chiGrid"></div>
+ </div>
+ <div class="chipane" id="chiRout" hidden><div class="chiroutl" id="chiRoutL"></div></div>
+ <div class="chipane" id="chiFlowP" hidden>
+  <div class="chibuild"><div class="chibh"><input id="chiFlowName" type="text" placeholder="Nome del flow" aria-label="Nome del flow"><b id="chiFlowTot">0 min</b></div>
+   <ol class="chisteps" id="chiSteps"></ol>
+   <p class="chiempty" id="chiEmpty">Aggiungi esercizi dalla Libreria con il pulsante +.</p>
+   <div class="chibtns"><button class="lpill xl" id="chiFlowRun" type="button">Avvia flow <i><svg viewBox="0 0 24 24"><path d="M8 6h10v10h-2V9.4l-9.3 9.3-1.4-1.4L14.6 8H8z"/></svg></i></button><button class="chighost" id="chiFlowSave" type="button">Salva</button><button class="chighost" id="chiFlowClear" type="button">Svuota</button></div>
+  </div>
+  <div class="chisaved" id="chiSaved"></div>
+ </div>
+ <div class="chipane" id="chiProg" hidden></div>
+ <p class="chineck"><b>Collo protetto.</b> Esclusi ponti sulla testa, condizionamento e trazioni del collo, Iron Neck, rotazioni forzate. Testa sempre neutra sopra la colonna; dove serve, la scheda dice cosa modificare. Se compare dolore o formicolio, fermati.</p>
+</section>
+<div class="sheet" id="chiSheet" hidden><div class="shin chishin" role="dialog" aria-modal="true" aria-labelledby="chiSt"><div class="grab"></div><div class="shd2"><h3 id="chiSt"></h3><button class="ib" id="chiX" type="button" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div><div id="chiSb"></div></div></div>
+
+<section class="blk"><div class="bh"><h3>Calendario</h3><span id="cCnt2"></span></div>
+  <div class="panel">
+    <div class="calh"><button id="cPrev" aria-label="Mese precedente"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button><strong id="cMon"></strong><button id="cNext" aria-label="Mese successivo"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></button></div>
+    <div class="mon" id="mon"></div>
+    <div class="leg"><span><i style="box-shadow:inset 0 0 0 1.5px var(--ink)"></i>avviata</span><span><i style="background:var(--ink)"></i>completata</span><span id="cCnt"></span></div>
+  </div>
+</section>
+<section class="blk"><div class="bh"><h3>La settimana</h3></div><div class="panel"><ul class="wl" id="calB"></ul></div></section>
+
+<footer><section class="bento" aria-label="Cosa c'è dentro">
+  <div class="bt l1 row"><svg viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M24 3v42M3 24h42M9.2 9.2l29.6 29.6M38.8 9.2 9.2 38.8"/></g></svg><p>Vai che sei solo.</p></div>
+  <div class="bt l2 row"><svg viewBox="0 0 48 48"><path d="M18 3h12v15h15v12H30v15H18V30H3V18h15z" fill="currentColor"/></svg><p>Il corpo ricorda tutto.</p></div>
+  <div class="bt l3 nb"><b>Sì</b><p>anche oggi</p></div>
+  <div class="bt l4"><p>Nessuno ti guarda. Fallo bene lo stesso.</p></div>
+  <div class="bt mid"><div class="xf"><img src="img/pu_0.jpg" alt=""></div><svg viewBox="0 0 108 100" aria-hidden="true" class="mk"><circle cx="19" cy="81" r="13" fill="var(--lime)"/><path d="M34 6h22l15 29 15-29h22L82 55v39H60V55z" fill="currentColor"/></svg></div>
+  <div class="bt r1 vt col"><svg viewBox="0 0 48 48"><path d="M5 17h9l11-9v32l-11-9H5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M31 17a10 10 0 0 1 0 14M37 11a18 18 0 0 1 0 26"/></g></svg><p>Ascoltati.</p></div>
+  <div class="bt r2"><p>Meglio fuori che dentro.</p></div>
+  <div class="bt r3 row"><svg viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.8"><circle cx="24" cy="24" r="20"/><path d="M24 4a10 10 0 0 1 0 20 10 10 0 0 0 0 20"/></g><circle cx="24" cy="14" r="3" fill="currentColor"/><circle cx="24" cy="34" r="3" fill="currentColor"/></svg><p>Respira. Il resto viene dopo.</p></div>
+  <div class="bt r4"><p>Fermarsi è parte del lavoro.</p></div>
+  <div class="bt r5 big"><b class="ye">Yeah.</b></div>
+</section></footer>
+<p class="credit">Foto di riferimento: free-exercise-db (pubblico dominio). Tocca una card per i dettagli e i video.</p>
+</div></main>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet[hidden]{display:none}
+.shin{width:100%;max-width:620px;max-height:92vh;overflow:auto;background:var(--s1);border-radius:30px 30px 0 0;padding:10px 18px 28px;padding-bottom:max(28px,env(safe-area-inset-bottom));animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--s3);margin:0 auto 12px}
+.smed{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;margin-bottom:16px}
+.smed .fig{position:absolute;inset:8%;color:#fff}
+.smed .xf{position:absolute;inset:0}
+.smed .stk{bottom:12px;right:12px;width:32%}
+.shd2{display:flex;align-items:start;gap:12px}
+.shd2 h3{flex:1;font-size:28px}
+.shin p{margin:10px 0 0;color:#d6d6da;font-size:16px;line-height:1.5}
+.shin .mu{font-size:14px;color:var(--mute)}
+.shin .mu b{color:var(--ink);font-weight:600}
+.lk{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.lk a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:99px;background:var(--s2);text-decoration:none;font-weight:600;font-size:15px}
+.lk a:first-child{background:var(--ink);color:#111}
+.lk svg{width:16px;height:16px;fill:currentColor}
+.tgs{display:grid;gap:4px;margin-top:6px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;font-weight:500;cursor:pointer;min-height:56px;border-bottom:1px solid var(--line);position:relative}
+.tg[hidden]{display:none}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tg span{order:2;width:48px;height:28px;border-radius:99px;background:var(--s3);position:relative;flex:none;transition:background .2s}
+.tg span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg input:checked+span{background:var(--ac)}
+.tg input:checked+span::after{transform:translateX(20px)}
+.tg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+<div class="sheet" id="sheet" hidden><div class="shin" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetIn"></div></div></div>
+<div class="sheet" id="setSheet" hidden><div class="shin" role="dialog" aria-modal="true" aria-label="Impostazioni"><div class="grab"></div>
+  <div class="shd2"><h3>Impostazioni</h3><button class="ib" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+  <div class="tgs">
+    <label class="tg" id="tgWarmL">Riscaldamento nella sessione<input type="checkbox" id="tgWarm" checked><span></span></label>
+    <label class="tg" id="tgQiL" hidden>Qigong a fine sessione<input type="checkbox" id="tgQi"><span></span></label>
+    <label class="tg">Suoni<input type="checkbox" id="tgSnd" checked><span></span></label>
+    <label class="tg">Voce guida<input type="checkbox" id="tgVoc"><span></span></label>
+    <button class="lpill xl wide" id="sndTest" type="button" style="margin-top:18px">Prova suono e voce <i><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/></svg></i></button>
+  </div></div></div>
+
+<style>
+.ses{position:fixed;inset:0;z-index:50;background:var(--bg);color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);isolation:isolate}
+.ses::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 45% at 50% 0%,color-mix(in srgb,var(--sb) 45%,transparent),transparent 70%);transition:background .4s}
+.ses[hidden]{display:none}
+.sin{flex:1;display:flex;flex-direction:column;width:100%;max-width:620px;margin:0 auto;padding:12px 16px 18px;min-height:0}
+.sbar{height:4px;background:rgba(255,255,255,.1)}
+.sbar i{display:block;height:100%;width:0;background:var(--sb);transition:width .3s linear}
+.shd{display:flex;align-items:center;gap:10px}
+.pill{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:8px 14px;border-radius:99px;background:var(--sb)}
+.pill span{color:var(--so)}
+.sinfo{flex:1;font-weight:500;font-size:14px;color:#bcbcc1}
+.sfig{flex:1;min-height:150px;position:relative;margin:12px 0 10px;background:var(--ink);border-radius:30px;color:#111;overflow:hidden}
+#sFig{position:absolute;inset:8% 6% 6%;transition:opacity .2s}
+.sph{position:absolute;right:12px;top:12px;width:30%;aspect-ratio:4/3;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.sph[hidden]{display:none}
+.cd{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(170px,48vw,300px);font-weight:300;line-height:1;pointer-events:none;opacity:0;color:#111}
+.cd.on{animation:pop .9s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:scale(1.3)}15%{opacity:.95;transform:scale(1)}80%{opacity:.85}100%{opacity:0;transform:scale(.92)}}
+.ses.cdn #sFig,.ses.paused #sFig{opacity:.14}
+.ses.cdn .sph,.ses.paused .sph{opacity:.15}
+.pz{position:absolute;inset:0;display:none;place-items:center;font-size:clamp(70px,22vw,150px);font-weight:700;text-transform:uppercase;color:#111;letter-spacing:-.03em;pointer-events:none}
+.ses.paused .pz{display:grid}
+.swc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--sb);font-size:clamp(26px,7vw,42px);font-weight:700;text-transform:uppercase;padding:14px 22px;border-radius:18px;opacity:0;pointer-events:none;white-space:nowrap}
+.swc span{color:var(--so)}
+.swc.on{animation:sw 2.2s ease forwards}
+@keyframes sw{0%,100%{opacity:0}10%,80%{opacity:1}}
+.sname{text-align:center}
+.spre{margin:0;font-weight:500;font-size:14px;color:#a9a9ae;min-height:1.4em}
+.sname h2{font-size:clamp(28px,7.5vw,44px);text-transform:uppercase}
+.big{display:none;font-size:clamp(80px,25vw,170px);font-weight:700;line-height:.9;text-transform:uppercase;text-align:center;letter-spacing:-.04em;color:var(--sb);margin-top:8px}
+.ses.isrest .big{display:block}
+.ses.isrest .sname h2{font-size:clamp(20px,5vw,28px)}
+.ses.isrest .sfig{max-height:30vh}
+.scue{margin:6px auto 0;font-size:14.5px;line-height:1.4;color:#c4c4c9;max-width:46ch;min-height:2.8em}
+.ses.isrest .scue,.ses.isrest .sbr{display:none}
+.sbr{margin:6px auto 0;font-size:14px;font-weight:600;max-width:46ch;color:var(--sb)}
+.sbr:empty{display:none}
+.stime{text-align:center;font-size:clamp(90px,26vw,170px);font-weight:300;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.05em;margin-top:2px}
+.ses.isrest .stime{font-size:clamp(56px,15vw,96px)}
+.ses.paused .stime{opacity:.4}
+.snext{text-align:center;margin:2px 0 12px;font-size:15px;color:#a9a9ae;min-height:1.5em}
+.sctl{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+.cb{width:60px;height:60px;border-radius:50%;background:var(--s2);display:grid;place-items:center}
+.cb svg{width:24px;height:24px;fill:currentColor}
+.cb.play{width:84px;height:84px;background:#fff}
+.cb.play svg{width:32px;height:32px;fill:#111}
+.cb.sm2{width:44px;height:44px;order:9}.cb.sm2 svg{width:20px;height:20px}
+.ov{position:absolute;inset:0;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}
+.ov[hidden]{display:none}
+.ov h2{font-size:clamp(56px,15vw,110px);text-transform:uppercase;font-weight:700;letter-spacing:-.04em}
+.ov p{font-size:17px;margin:10px auto 24px;color:#c4c4c9;max-width:40ch}
+.ov .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pb{border-radius:99px;padding:0 28px;font-size:17px;font-weight:700;min-height:54px;background:var(--s2)}
+.pb.w{background:#fff;color:#111}
+.qask{display:grid;gap:6px;justify-items:center;background:var(--s1);border-radius:24px;padding:20px 18px;margin:0 auto 18px;max-width:420px;background-image:radial-gradient(80% 90% at 50% 0%,rgba(212,255,58,.35),transparent 70%)}
+.qask[hidden]{display:none}
+.qask b{font-size:22px;font-weight:600}
+.qask span{color:#c4c4c9;font-size:15px;margin-bottom:8px}
+.pb.q{background:#d4ff3a;color:#111}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#111;padding:14px 20px;border-radius:18px;font-weight:600;font-size:15px;max-width:min(92vw,520px);z-index:60;opacity:0;pointer-events:none}
+.toast.on{animation:sw 4s ease forwards}
+@media(max-height:660px){.scue{display:none}.stime{font-size:clamp(70px,18vh,120px)}.big{font-size:clamp(60px,14vh,110px)}}
+</style>
+<div class="sheet" id="artSheet" hidden><div class="shin" role="dialog" aria-modal="true" aria-labelledby="artT"><div class="grab"></div><div class="shd2"><h3 id="artT">Segna il giorno</h3><button class="ib" id="artX" type="button" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div><p class="mu">Cosa hai fatto questo giorno?</p><div class="artc" id="artC"></div><button class="lpill xl wide" id="artOk" type="button">Salva <i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></div></div>
+<div class="ses" id="ses" hidden role="dialog" aria-modal="true" aria-label="Sessione di allenamento">
+  <div class="sbar"><i id="sProg"></i></div>
+  <div class="sin">
+    <div class="shd"><span class="pill"><span id="sPhase">Pronti</span></span><span class="sinfo"><span id="sInfo"></span><span id="sLeft"></span></span>
+      <button class="ib" id="sSay" aria-label="Spiegazione vocale"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.5 6a8.5 8.5 0 0 1 0 12l-1.4-1.4a6.5 6.5 0 0 0 0-9.2z"/></svg></button>
+      <button class="ib" id="sClose" aria-label="Chiudi sessione"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+    <div class="big" id="sBig">Pausa</div>
+    <div class="sfig"><div id="sFig"></div><div class="sph xf" id="sPh" hidden></div><div class="pz">Pausa</div><div class="cd" id="sCd"></div><div class="swc" id="sSw"><span></span></div></div>
+    <div class="sname"><p class="spre" id="sPre"></p><h2 id="sName"></h2><p class="scue" id="sCue"></p><p class="sbr" id="sBr"></p></div>
+    <div class="stime" id="sTime">10</div>
+    <p class="snext" id="sNext"></p>
+    <div class="sctl">
+      <button class="cb" id="bPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="cb play" id="bPlay" aria-label="Pausa"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+      <button class="cb" id="bNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <button class="cb sm2" id="bRst" aria-label="Riavvia esercizio"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z"/></svg></button>
+    </div>
+  </div>
+  <div class="ov" id="sDlg" hidden><div><h2 style="font-size:clamp(40px,10vw,64px)">Mollare?</h2><p>La sessione si interrompe. La spunta di oggi resta.</p><div class="row"><button class="pb w" id="dNo">Continua</button><button class="pb" id="dYes">Esci</button></div></div></div>
+  <div class="ov" id="sEnd" hidden><div><h2>Fatto.</h2><p id="sEndTxt"></p>
+    <div class="qask" id="eQi" hidden><b>Ti va il Qigong adesso?</b><span id="eQiTxt"></span>
+      <div class="row"><button class="pb q" id="eQiYes">Sì, inizia</button><button class="pb" id="eQiShort">Breve · 10 min</button></div></div>
+    <div class="row"><button class="pb w" id="eClose">Chiudi</button></div></div></div>
+</div>
+
+<style>
+/* refinement: spacing, weights, responsive */
+body{font-weight:400;letter-spacing:.005em}
+h1,h2,h3,h4{font-weight:500}
+.app{max-width:1240px;padding:0 20px 90px}
+.bar{padding:24px 0 22px;gap:14px}
+.bar b{font-weight:500;font-size:19px}
+.bar small{font-weight:400;font-size:13px}
+.logo{border-radius:15px}
+.dates{gap:10px;margin:0 -20px;padding:4px 20px 8px}
+.dates button{height:96px;border-radius:22px;gap:4px}
+.dates .dn{font-weight:300;font-size:27px}
+.dates b{font-weight:400;font-size:12px}
+.dates .lt{font-weight:600;font-size:10.5px;padding:2px 7px;margin-top:5px}
+.ctl{margin-top:16px!important}
+.hero{margin-top:28px;border-radius:30px;min-height:600px}
+.hfig{top:30px;right:14px;width:60%}
+.htxt{padding:0 28px 24px}
+.tag{font-weight:500;font-size:12.5px;padding:7px 13px}
+.hero h2{font-weight:500;text-transform:none;font-size:clamp(40px,10.5vw,58px);letter-spacing:-.035em;line-height:1;margin:16px 0 12px}
+.focus{font-size:16px;line-height:1.55;color:#b9b9be}
+.hcard{margin:0 12px 12px;padding:24px 24px 20px;border-radius:24px}
+.stats{margin-bottom:18px}
+.stats b{font-size:clamp(23px,6.4vw,30px)}
+.stats div{padding-right:12px}.stats div+div{padding-left:14px}
+.stats small{font-weight:400;font-size:12.5px;margin-top:6px}
+.tip{font-size:14px;line-height:1.5;margin:0 0 18px;color:#5d5d62}
+.startbtn{font-weight:600;font-size:16.5px;min-height:60px;letter-spacing:.01em}
+.blk{margin-top:56px}
+.bh{margin-bottom:20px;align-items:center}
+.bh h3{font-size:21px;font-weight:500;letter-spacing:-.01em}
+.bh span{font-size:13.5px;max-width:55%}
+.rail{gap:14px;margin:0 -20px;padding:0 20px 10px}
+.card{border-radius:24px;flex-basis:64%}
+.wide .card{flex-basis:72%}
+.ctop{padding:18px 18px 0}
+.ctop h4{font-size:16.5px;font-weight:500;line-height:1.2;letter-spacing:0}
+.ctop small{font-weight:400;font-size:12.5px;margin-top:4px}
+.cbot{padding:0 18px 18px}
+.dur{font-weight:600;font-size:12.5px;padding:7px 12px}
+.num{font-weight:400}
+.panel{padding:24px;border-radius:24px}
+.calh{margin-bottom:16px}
+.calh strong{font-weight:500}
+.mon{gap:6px}
+.mon .c{font-weight:400;font-size:14.5px}
+.mon .h{font-weight:500}
+.leg{margin-top:18px}
+.wl li{padding:15px 0}
+.wl .n{font-weight:500}
+.wl .m{font-size:16px}
+.steps{gap:14px}.steps b{font-weight:500}
+.l{gap:9px}
+.qtop{padding:26px;gap:24px;margin-bottom:22px}
+.qtop h3{font-weight:500;text-transform:none;font-size:clamp(32px,8vw,44px);margin:8px 0 8px}
+.qk{font-weight:500}
+.qbtn{font-weight:600;font-size:16.5px}
+.qbtn2{font-weight:500}
+.qtip{margin-top:22px;line-height:1.55}
+.credit{margin-top:48px}
+.shin{padding:12px 24px 32px}
+.shd2{margin-top:4px}
+.shd2 h3{font-weight:500;font-size:26px}
+.shin p{line-height:1.55}
+.lk{gap:10px;margin-top:22px}
+.lk a{font-weight:500}
+.tg{font-weight:400}
+.sname h2{font-weight:500;text-transform:none;letter-spacing:-.02em}
+.pill{font-weight:600;font-size:12px;letter-spacing:.06em;padding:8px 14px}
+.sinfo{font-weight:400}
+.big{font-weight:600}
+.ov h2{font-weight:600;text-transform:none}
+.qask b{font-weight:500}
+.pb{font-weight:600}
+@media(min-width:700px){
+ .app{padding:0 40px 110px}
+ .dates{margin:0;padding:4px 0 8px;overflow:visible}
+ .dates button{flex:1 1 0}
+ .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));overflow:visible;margin:0;padding:0;gap:16px}
+ .card,.wide .card{max-width:none}
+ .sheet{align-items:center;padding:24px}
+ .shin{border-radius:30px;max-width:580px;padding:28px 30px 30px;max-height:88vh}
+ .grab{display:none}
+}
+@media(min-width:1040px){
+ .lay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start;margin-top:32px}
+ .lcol{position:sticky;top:28px}
+ .hero{margin-top:0;min-height:min(760px,calc(100vh - 200px))}
+ .rcol>.blk:first-child,.rcol>section:not([hidden]):first-of-type{margin-top:0}
+ .qtop{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}
+ .sin{max-width:1200px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr auto auto auto auto auto 1fr;column-gap:64px;padding:28px 48px 40px}
+ .shd{grid-column:1/-1;grid-row:1}
+ .sfig{grid-column:1;grid-row:2/9;margin:24px 0 0;max-height:none}
+ .ses.isrest .sfig{max-height:none}
+ .big{grid-column:2;grid-row:3;text-align:left;margin:0 0 8px}
+ .sname{grid-column:2;grid-row:4;text-align:left}
+ .scue,.sbr{margin-left:0}
+ .stime{grid-column:2;grid-row:5;text-align:left;margin:18px 0 6px}
+ .snext{grid-column:2;grid-row:6;text-align:left;margin-bottom:22px}
+ .sctl{grid-column:2;grid-row:7;justify-content:flex-start}
+}
+</style>
+<style>
+/* restore: full-colour session, no colour glows */
+.glow{background:var(--s2)!important}
+.hero::before{background:linear-gradient(180deg,rgba(11,11,12,.15) 20%,rgba(11,11,12,.85) 70%,var(--s1))!important}
+.qtop{background:var(--s1)!important}
+.qask{background:color-mix(in srgb,currentColor 10%,transparent)!important;background-image:none!important}
+.qt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.qt button{min-height:40px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:500;color:#55555a;background:#e6e4de;display:inline-flex;align-items:center;gap:8px}
+.qt button::before{content:"";width:8px;height:8px;border-radius:50%;background:#b5b3ad}
+.qt button[aria-pressed=true]{background:#111;color:#fff}
+.qt button[aria-pressed=true]::before{background:var(--ac)}
+.qt button[hidden]{display:none}
+.ses{background:var(--sb)!important;color:var(--so)!important;transition:background .35s,color .35s}
+.ses::before{display:none}
+.sbar{background:color-mix(in srgb,currentColor 18%,transparent)}.sbar i{background:currentColor}
+.pill{background:currentColor}.pill span{color:var(--sb)}
+.sinfo{color:inherit;opacity:.8}
+.ses .ib{background:color-mix(in srgb,currentColor 14%,transparent)}.ses .ib svg{fill:currentColor}
+.sfig{background:none;border-radius:0;color:inherit}
+.cd,.pz,.big,.sbr{color:inherit}
+.spre,.scue,.snext{color:inherit;opacity:.85}
+.swc{background:currentColor}.swc span{color:var(--sb)}
+.cb{background:color-mix(in srgb,currentColor 14%,transparent)}.cb svg{fill:currentColor}
+.cb.play{background:currentColor}.cb.play svg{fill:var(--sb)}
+.ov{background:var(--sb)}
+.ov p{color:inherit;opacity:.85}
+.pb{background:color-mix(in srgb,currentColor 14%,transparent);color:inherit}
+.pb.w{background:currentColor;color:var(--sb)}
+.qask span{color:inherit;opacity:.8}
+.big{font-size:clamp(64px,20vw,170px)!important}
+</style>
+<style>
+/* ===== InFormaYeah — Titan reference ===== */
+:root{--lime:#d4ff3a;--paper:#fff;--dk:#151516;--dk2:#232325}
+body{background:var(--paper);font-family:"Inter Tight",Urbanist,system-ui,sans-serif;letter-spacing:-.01em}
+.app{max-width:1320px;color:#111;padding:8px 8px 80px}
+.lay{display:block!important;margin-top:0!important}.lcol{position:static!important}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff}
+.brand .mk{width:30px;height:auto}
+.wm{font:800 27px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
+.wm em{font-style:normal;color:var(--lime)}
+.tbar{position:relative;z-index:3;display:flex;align-items:center;gap:18px;background:var(--dk);border-radius:26px 26px 0 0;padding:18px 16px 0 20px;padding-top:max(18px,env(safe-area-inset-top));color:#fff}
+.tnav{display:none;flex:1;justify-content:center;gap:30px;font-size:15px;font-weight:500}
+.tnav a{text-decoration:none}
+.tact{margin-left:auto;display:flex;align-items:center;gap:18px}
+.tlink{font-size:15px;font-weight:500;color:#fff}
+.lpill{display:inline-flex;align-items:center;gap:12px;min-height:42px;padding:0 18px;border-radius:99px;background:#fff;color:#111;font-weight:600;font-size:15px}
+.tbar .lpill{display:none}
+.lpill.xl{background:var(--lime);min-height:50px;padding:0 6px 0 20px;font-size:15.5px;font-weight:600}
+.lpill.xl i{width:36px;height:36px;border-radius:50%;background:#111;display:grid;place-items:center}
+.lpill.xl svg{width:15px;height:15px;fill:#fff}
+.dpill{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:99px;background:#262628;color:#fff;text-decoration:none;font-weight:500;font-size:15.5px}
+.thero{position:relative;isolation:isolate;overflow:hidden;background:var(--dk);color:#fff;border-radius:0 0 26px 26px;padding:18px 14px 14px;display:flex;flex-direction:column;min-height:700px}
+.thero .hbg{position:absolute;inset:0;z-index:-2}
+.thero .hbg.xf img{opacity:.55;object-position:50% 40%}
+.hshade{position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 55% 40%,transparent 30%,var(--dk) 85%),linear-gradient(0deg,var(--dk) 2%,transparent 45%),linear-gradient(90deg,rgba(21,21,22,.7),transparent 55%)}
+.htop{padding:40px 8px 0}
+.thero h1{font-size:clamp(42px,11vw,80px);font-weight:500;letter-spacing:-.045em;line-height:1.03;margin:0 0 28px}
+.hbtn{display:flex;flex-wrap:wrap;gap:10px}
+.thero .qt{margin-top:14px}
+.thero .qt button{background:rgba(255,255,255,.08);color:#c9c9cd;min-height:34px;font-size:13px}
+.thero .qt button::before{background:#5a5a5e}
+.thero .qt button[aria-pressed=true]{background:rgba(255,255,255,.18);color:#fff}
+.thero .qt button[aria-pressed=true]::before{background:var(--lime)}
+.hrow{margin-top:auto;padding-top:260px;display:grid;gap:22px}
+.hrow .htop{order:-1;padding:0 6px}
+.wcard{min-height:150px}
+.wcard,.gcard,.lcard{border-radius:20px;min-height:150px;text-align:left}
+.wcard{background:#fff;color:#111;padding:14px 18px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.wtop{display:flex;align-items:center;gap:12px}
+.av{display:flex}.av img{width:42px;height:42px;border-radius:50%;object-fit:cover;filter:grayscale(1);border:2px solid #fff}.av img+img{margin-left:-12px}
+.wn{display:grid;line-height:1.1}.wn b{font-size:22px;font-weight:600;letter-spacing:-.03em}.wn small{font-size:12px;color:#77777c}
+.wt{font-size:12.5px;color:#55555a;line-height:1.35}
+.gcard{padding:12px 12px 14px;background:rgba(255,255,255,.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.gnav{display:flex;align-items:start;gap:10px}
+.gt{flex:1;text-align:center;font-size:14.5px;font-weight:500;line-height:1.35;color:#fff;min-height:3.9em}
+.gnav>button:not(.gt){flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.gnav svg{width:13px;height:13px;fill:#fff}
+.gfoot{display:flex;justify-content:space-between;font-size:13.5px;color:#c9c9cd;font-weight:500;letter-spacing:.01em}
+.lcard{position:relative;background:var(--lime);color:#111;padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end}
+.lcard .ar{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:#111;display:grid;place-items:center}
+.lcard .ar svg{width:12px;height:12px;fill:#fff}
+.lcard b{font-size:22px;font-weight:600;letter-spacing:-.03em}
+.lcard small{font-size:12.5px;color:#4a5a12;margin-top:2px;max-width:28ch}
+@media(max-width:699px){.thero .hbg.xf img{opacity:.4}}
+.hside{display:grid;gap:12px}
+.lpill.wide{width:100%;justify-content:space-between;min-height:58px;padding:0 7px 0 24px;font-size:16.5px}
+.lpill.wide i{width:44px;height:44px}
+.mix{display:flex;flex-wrap:wrap;gap:8px}
+.mix button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px 0 12px;border-radius:99px;background:rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#d6d6da;font-size:14px;font-weight:500;transition:background .2s,color .2s}
+.mix button::before{content:"";width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;flex:none}
+.mix button[aria-pressed=true]{background:var(--lime);color:#111}
+.mix button[aria-pressed=true]::before{box-shadow:none;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23d4ff3a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.mix button:disabled{opacity:.35;cursor:default}
+/* week strip */
+.dates{margin:12px 0 0;padding:2px 0 4px}
+.dates button{background:#f3f3f1;color:#111;border:0;border-radius:20px;height:84px}
+.dates b{color:#77777c}.dates .dn{font-weight:400}
+.dates [aria-pressed=true]{background:#111;color:#fff}.dates [aria-pressed=true] b{color:#a9a9ae}
+.dates .today b{color:#111}
+.dates [aria-pressed=true] b{color:#c9c9cd!important}
+/* sections: Titan "Sport center" */
+.rcol{padding:0 10px}
+.blk{margin-top:48px}
+.bh{display:grid;gap:18px;justify-items:start;margin-bottom:18px}
+.bh h3{font-size:17px;font-weight:500;border:1.5px solid #111;border-radius:99px;padding:8px 18px;letter-spacing:0}
+.bh span{color:#111;text-align:left;font-size:clamp(24px,6vw,30px);font-weight:600;letter-spacing:-.035em;line-height:1.15;max-width:17ch}
+.rail{display:flex!important;gap:16px;overflow-x:auto!important;scroll-snap-type:x mandatory;margin:0 -10px!important;padding:0 10px 4px!important;align-items:flex-start;scrollbar-width:none}
+.card,.wide .card{flex:0 0 78%!important;max-width:350px!important;aspect-ratio:auto;height:380px;border-radius:24px;background:var(--dk)}
+.rail .card:nth-child(even){height:300px}
+.media.ph::after{background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.8))!important}
+.ctop{padding:16px}
+.ctop h4{display:inline-block;background:#fff;color:#111;font-size:17px;font-weight:500;padding:10px 18px;border-radius:99px;letter-spacing:-.01em}
+.ctop small{position:absolute;left:18px;right:70px;bottom:18px;font-size:24px!important;line-height:1.1;color:#fff!important;font-weight:400!important;letter-spacing:-.03em;margin:0!important}
+.card .arr{position:absolute;right:16px;bottom:16px;width:46px;height:46px;background:rgba(255,255,255,.12);border:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+.card .arr svg{width:14px;height:14px}
+.cbot{position:absolute;top:18px;right:16px;padding:0!important;margin:0}
+.dur{background:rgba(0,0,0,.45)!important;color:#fff!important;font-size:13px;font-weight:600}.dur.x{background:var(--lime)!important;color:#111!important}
+.num{display:none}
+.stk{bottom:76px;width:38%}
+.media .fig{top:18%;bottom:26%}
+.rnav{display:flex;justify-content:space-between;margin-top:16px}
+.rnav button{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #111}
+.rnav button+button{background:#111}.rnav button+button svg{fill:#fff}
+.rnav svg{width:20px;height:20px;fill:#111}
+.panel,.qtop{background:var(--dk)!important;color:#f4f3ef;border-radius:26px}
+.qhist,.qtip,.fine,.credit{color:#55555a!important}.qtip b,.qtip strong,.fine b,.fine strong{color:#111!important}.qhist li{color:#333!important;border-color:#e0e0dc}
+.qbtn{background:var(--lime)!important}.qbar i,.qctl .tg input:checked+span{background:var(--lime)!important}
+.wl li{border-color:rgba(255,255,255,.08)}
+.dcover{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;background:var(--dk);color:#fff;height:clamp(340px,52vw,620px);margin-top:48px;display:flex;flex-direction:column;justify-content:flex-end;padding:24px}
+.dcover .xf{position:absolute;inset:0;z-index:-2}.dcover .xf img{opacity:.75}
+.dcover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 55%)}
+.dctag{position:absolute;top:22px;left:22px;background:#fff;color:#111;font-size:15px;font-weight:500;padding:9px 16px;border-radius:99px}
+.dcover h2{color:var(--lime);font-size:clamp(54px,11vw,150px);font-weight:500;letter-spacing:-.055em;line-height:.92;margin:0}
+@media(min-width:700px){.dcover{margin-top:56px;padding:40px 44px}.dctag{top:32px;left:36px}}
+.mon .c:not(.o){cursor:pointer}
+#calSec{display:block!important}#calSec .bh{display:flex!important;align-items:center;gap:20px;margin-bottom:24px}#calSec .bh span{font-size:clamp(22px,2.4vw,30px);max-width:none;text-align:left}
+#calSec .mon{gap:10px}#calSec .mon .c{aspect-ratio:auto;height:clamp(64px,8vw,104px);font-size:17px;align-content:start;justify-items:start;padding:12px 14px;display:grid}
+.mon .c.ax{box-shadow:inset 0 0 0 1.5px #fff}
+.mon .at{text-align:left;position:absolute;left:14px;right:8px;bottom:10px;font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#fff;line-height:1.2;white-space:normal}
+.mon .c.f .at{color:#111}
+.sheet[hidden]{display:none!important}
+#artT{color:#fff!important}
+.artc{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
+.artc button{min-height:46px;padding:0 18px;border-radius:99px;background:var(--s2);color:#fff;font-size:15.5px;font-weight:500;display:inline-flex;align-items:center;gap:10px}
+.artc button::before{content:"";width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}
+.artc button[aria-pressed=true]{background:var(--lime);color:#111}.artc button[aria-pressed=true]::before{box-shadow:none;background:#111}
+#artSheet .mu{margin-top:6px}.leg .hint{margin-left:auto;color:#8e8e94}.leg span:nth-child(2) i{background:var(--lime)!important}
+.ses .big{font-size:clamp(50px,8.5vw,120px)!important;line-height:.92}
+.ses.paused{background:#fff!important;color:#111!important}.ses.paused .pill span{color:#fff}
+.thero .ctl{margin-top:16px;gap:10px 14px}.thero .seg{background:rgba(255,255,255,.08);padding:4px}.thero .seg button{color:#c9c9cd;font-weight:500;min-height:36px}.thero .seg [aria-pressed=true]{background:#fff;color:#111}
+.thero .wk>span{color:#a9a9ae}.thero .wk button{background:rgba(255,255,255,.08);color:#c9c9cd;font-weight:500;min-width:36px;min-height:36px}.thero .wk [aria-pressed=true]{background:var(--lime);color:#111}
+.bpill{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 5px 0 18px;border-radius:99px;background:#111;color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+.bpill i{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center}.bpill svg{width:12px;height:12px;fill:#111}
+.modes .card{height:420px}.modes .rail .card:nth-child(even){height:330px}
+.mcard2 .media .xf img{opacity:.9}
+.gt{margin:0}
+/* bento: Titan grid */
+.bento{margin-top:56px;background:var(--dk);color:#fff;border-radius:26px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bt{background:var(--dk2);border-radius:20px;padding:18px 20px;display:flex;align-items:center;gap:20px;min-height:130px}
+.bt p{margin:0;font-size:20px;font-weight:400;letter-spacing:-.03em;line-height:1.15}
+.bt svg{flex:none;width:54px;height:54px;color:#fff}
+.bt.row,.bt.mid{grid-column:span 2}
+.bt.col{flex-direction:column;justify-content:center;gap:10px;text-align:center}
+.bt.nb b{font-size:64px;font-weight:500;line-height:.8;letter-spacing:-.06em}
+.bt.nb{gap:10px}
+.bt.nb{flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;gap:6px!important}.bt.nb p br{display:none}
+.bt.big{justify-content:center}.bt.big b{font-size:48px;font-weight:500;letter-spacing:-.05em}.bt.big sup{font-size:22px}
+.bt.big .ye{color:var(--lime);text-transform:none!important;font-size:clamp(34px,3.4vw,52px)!important}
+.mid{min-height:340px;position:relative;overflow:hidden;padding:0;justify-content:center;isolation:isolate;background:#000}
+.mid .xf{position:absolute;inset:0;z-index:-1}.mid .xf img{opacity:.6}
+.mid .mk{width:52%;max-width:260px;height:auto;color:var(--lime)}
+.vt{cursor:pointer}.vt[aria-pressed=true]{background:var(--lime);color:#111}.vt[aria-pressed=true] svg{color:#111}
+@media(min-width:700px){
+ .app{padding:12px 12px 110px}
+ .tnav{display:flex}.tbar .lpill{display:inline-flex}
+ .tbar{padding:24px 24px 0 34px}
+ .thero{padding:24px 22px 22px;min-height:min(860px,100vh)}
+ .hrow{grid-template-columns:minmax(0,1fr) auto;align-items:end;padding-top:300px;gap:40px}
+ .hrow .htop{order:-1;padding:0 0 4px 6px}
+ .hrow .hside{max-width:440px;width:100%;align-self:end;justify-self:end}
+ .rcol{padding:0 20px}
+ .blk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px;row-gap:0;align-items:start;margin-top:72px}
+ .blk>.qtop,.blk>.rail,.blk>.panel,.blk>p,.blk>details,.blk>.rnav{grid-column:2}
+ .bh{margin:0;grid-row:1/9;padding-top:20px}
+ .bh span{font-size:clamp(28px,2.6vw,34px)}
+ .card,.wide .card{flex:0 0 350px!important}
+ .bento{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);margin-top:72px;padding:18px;gap:18px}
+ .l1{grid-area:1/1/2/3}.l2{grid-area:2/1/3/3}.l3{grid-area:3/1/4/2}.l4{grid-area:3/2/4/3}
+ .mid{grid-area:1/3/4/5;min-height:0}
+ .r1{grid-area:1/5/2/6}.r2{grid-area:1/6/2/7}.r3{grid-area:2/5/3/7}.r4{grid-area:3/5/4/6}.r5{grid-area:3/6/4/7}
+}
+.dates{margin:28px 0 0!important;gap:12px!important}
+.rcol{padding-top:40px!important}
+.rcol>.blk:first-child,.rcol>section:not([hidden]):first-of-type{margin-top:24px!important}
+.blk{margin-top:64px}
+.rail{gap:20px!important}
+.rnav{margin-top:24px}
+.bento{margin-top:120px}
+.credit{text-align:center;margin-top:28px!important}
+#secQi .qtip,#secQi .qhist,#secQi .fine,#secQi>p,#gQi,#gQi+.rnav{display:none!important}
+@media(min-width:700px){.app{padding:16px 16px 120px}.dates{gap:14px!important}.rcol{padding:56px 32px 0!important}.blk{margin-top:80px}.thero{padding:32px 34px 34px!important}.tbar{padding:28px 34px 0 40px!important}.bh{gap:24px}.bento{margin-top:110px}}
+.thero h1{margin-bottom:40px!important}
+.hbtn{gap:14px!important}
+.thero .qt{margin-top:22px!important;gap:10px!important}
+.thero .qt button{padding:0 16px!important}
+@media(min-width:700px){.thero h1{margin-bottom:52px!important}.hbtn{gap:16px!important}.thero .qt{margin-top:26px!important}}
+@media(min-width:1040px){.bt p{font-size:23px}.bt.nb b{font-size:80px}.bt.big b{font-size:60px}}
+</style><style>
+.chi{margin-top:110px;background:#0d0d0e;color:#f4f3ef;border-radius:26px;padding:28px 18px 26px;position:relative;overflow:hidden}
+.chihead{display:block;position:relative}.chihead h2{padding-right:76px}
+.chimark{width:64px;color:#fff;position:absolute;right:0;top:0}.chimark svg{width:100%;height:auto;display:block}
+.chidot{transform-origin:60px 60px;animation:chiw 9s linear infinite}@keyframes chiw{to{transform:rotate(360deg)}}
+.chi h2{margin:0;font:800 clamp(56px,15vw,170px)/.82 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
+.chisub{margin:12px 0 0;color:#b4b4b9;font-size:16px;max-width:46ch}
+.chitoday{margin-top:28px}
+.chitd{display:grid;gap:16px;background:var(--lime);color:#111;border-radius:22px;padding:20px}
+.chitd small{font-size:13px;font-weight:600;opacity:.7}.chitd h3{margin:2px 0 0;font:800 clamp(34px,6vw,56px)/.95 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
+.chitd p{margin:0;font-size:15px;max-width:52ch}
+.chitd .chibands{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
+.chitd .chibands i{background:#111;opacity:.85}
+.chitd .lpill.xl{background:#111;color:#fff;justify-self:start}.chitd .lpill.xl i{background:var(--lime)}.chitd .lpill.xl svg{fill:#111}
+.chibar{display:flex;gap:8px;margin:28px 0 18px;overflow-x:auto;scrollbar-width:none}
+.chitab{flex:none;min-height:42px;padding:0 18px;border-radius:99px;background:#1d1d1f;color:#c9c9cd;font-size:15px;font-weight:500}
+.chitab[aria-pressed=true]{background:#fff;color:#111}
+.chifil{display:grid;gap:10px}
+.chirow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.chirow>span{flex:none;font-size:12.5px;color:#8e8e94;width:78px}
+.chif{flex:none;min-height:36px;padding:0 13px;border-radius:99px;background:#1d1d1f;color:#c9c9cd;font-size:13.5px;font-weight:500}
+.chif[aria-pressed=true]{background:var(--lime);color:#111}
+.chicount{color:#8e8e94;font-size:13.5px;margin:16px 0 12px}
+.chigrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.chic{background:#17171a;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:230px;position:relative}
+.chic .ct{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:#a9a9ae;font-weight:600;letter-spacing:.02em}
+.chic h4{margin:0;font-size:21px;font-weight:600;letter-spacing:-.025em;line-height:1.1}
+.chic p{margin:0;font-size:14px;color:#b4b4b9;line-height:1.4}
+.chim{display:flex;gap:14px;font-size:12.5px;color:#d6d6da;margin-top:auto;flex-wrap:wrap}
+.chim b{font-weight:600}
+.dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.dots i{width:7px;height:7px;border-radius:50%;background:#3a3a3e}.dots i.on{background:var(--lime)}
+.chiact{display:flex;gap:8px}
+.chiact button{min-height:40px;border-radius:99px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.chiplay{flex:1;background:#fff;color:#111;padding:0 14px;justify-content:center}
+.chiadd,.chifav{width:40px;justify-content:center;background:#26262a;color:#fff;font-size:20px}
+.chifav[aria-pressed=true]{background:var(--lime);color:#111}
+.chiwarn{font-size:12px;color:#d4ff3a}
+.chiroutl{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.chir{background:#17171a;border-radius:20px;padding:18px;display:grid;gap:12px;align-content:start}
+.chir h4{margin:0;font:800 34px/.95 "Barlow Condensed",sans-serif}
+.chir .kind{font-size:12.5px;color:#111;background:#fff;border-radius:99px;padding:5px 11px;justify-self:start;font-weight:600}
+.chir .kind.mix{background:#2a2a2e;color:#d4ff3a}
+.chir ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.chir li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;font-size:14px;align-items:baseline}
+.chir li b{color:#d4ff3a;font-weight:600}.chir li span{color:#8e8e94;font-size:12.5px}
+.chir .chibtns{display:flex;gap:8px}
+.chighost{min-height:46px;padding:0 18px;border-radius:99px;background:#26262a;color:#fff;font-size:15px;font-weight:500}
+.chibuild{background:#17171a;border-radius:20px;padding:18px}
+.chibh{display:flex;gap:12px;align-items:center}.chibh input{flex:1;min-height:46px;border-radius:14px;border:0;background:#26262a;color:#fff;padding:0 14px;font:inherit;font-size:16px}
+.chibh b{font:800 28px "Barlow Condensed",sans-serif;color:var(--lime)}
+.chisteps{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}
+.chisteps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#202024;border-radius:14px;padding:10px 12px}
+.chisteps .nm{font-size:15px;font-weight:500}.chisteps .nm small{display:block;color:#8e8e94;font-size:12px;font-weight:400}
+.chisteps .ctl2{display:flex;gap:4px;align-items:center}
+.chisteps .ctl2 button{width:34px;height:34px;border-radius:50%;background:#2e2e33;color:#fff;font-size:16px}
+.chisteps .ctl2 output{min-width:44px;text-align:center;font-size:14px}
+.chiempty{color:#8e8e94;font-size:14px}
+.chibtns{display:flex;gap:8px;flex-wrap:wrap}
+.chisaved{display:grid;gap:10px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.chisv{background:#17171a;border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+.chisv b{font-size:18px}.chisv small{color:#8e8e94}
+.chisv div{display:flex;gap:8px}
+.chisv button{min-height:38px;padding:0 14px;border-radius:99px;background:#26262a;color:#fff;font-size:13.5px}
+.chisv button:first-child{background:var(--lime);color:#111}
+.chipr{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.chipr>div{background:#17171a;border-radius:20px;padding:18px}
+.chipr b{display:block;font:800 52px/.9 "Barlow Condensed",sans-serif;color:#fff}
+.chipr span{color:#8e8e94;font-size:13.5px}
+.chistage{margin-top:12px;background:#17171a;border-radius:20px;padding:18px;display:grid;gap:10px}
+.chistage h4{margin:0;font-size:20px}.chistage p{margin:0;color:#b4b4b9;font-size:14.5px}
+.chistage .bar{height:8px;border-radius:4px;background:#2a2a2e;overflow:hidden}.chistage .bar i{display:block;height:100%;background:var(--lime)}
+.chihist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.chihist li{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#d6d6da;border-bottom:1px solid #222;padding:8px 0}
+.chineck{margin:26px 0 0;font-size:13.5px;color:#a9a9ae;max-width:80ch}.chineck b{color:#fff}
+.chishin{max-width:760px}#chiSt,#artT{color:#fff!important}.artc button{background:#26262a!important;color:#fff!important}.artc button[aria-pressed=true]{background:var(--lime)!important;color:#111!important}
+.chivid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin:6px 0 14px}
+.chivid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.chivid .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#c9c9cd;font-size:14px;background:radial-gradient(circle at 50% 45%,#1f1f22,#000)}
+.chivid .ph b{display:block;color:#fff;font-size:17px;margin-bottom:6px}
+.chiyt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:#fff;color:#111;text-decoration:none;font-weight:600;font-size:15px}
+.chimeta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chimeta span{background:#26262a;border-radius:99px;padding:6px 12px;font-size:13px;color:#e0e0e3}
+.chisb p{color:#c9c9cd;font-size:15px;line-height:1.5;margin:8px 0}
+.chisb h5{margin:16px 0 4px;font-size:13px;color:#8e8e94;font-weight:600}
+.chisb .neck{background:#26262a;border-radius:14px;padding:10px 12px;color:#d4ff3a;font-size:14px}
+@media(min-width:700px){.chi{padding:44px 40px 40px}.chimark{width:150px}.chihead h2{padding-right:180px}.chitd{grid-template-columns:minmax(0,1fr) auto;align-items:end;padding:28px}.chitd .chibands{grid-column:1/-1}.chifil{gap:12px}.chirow>span{width:96px}}
+@media(prefers-reduced-motion:reduce){.chidot{animation:none}}
+</style>
+<script>
+{
+/* ---------- skeleton & poses ---------- */
+const D0={H:[0,76],S:[0,128],h1:[2,72],h2:[-1,72],f1:[2,0],f2:[0,0],e:[-1,-1],k:[1,1],hw:0,sw:0,c:0,hd:0};
+const P=o=>({...D0,...o});
+const F=(p,d,w=0)=>({p:P(p),d,w});
+const FR={hw:7,sw:12};
+const plank={H:[68,34],S:[115,56],h1:[115,0],h2:[112,0],f1:[0,0],f2:[-3,0]};
+const quad={H:[0,38],S:[52,52],h1:[52,0],h2:[49,0],f1:[-38,2],f2:[-40,2]};
+const sup={H:[0,11],S:[52,11]};
+const ring=(n,fn,d)=>Array.from({length:n},(_,i)=>F(fn(i/n*Math.PI*2),d));
+const bear=(x,a,b,la,lb)=>({H:[x,46],S:[x+52,56],h1:[x+52+a,la?6:0],f2:[x-40+a,la?6:0],h2:[x+49+b,lb?6:0],f1:[x-37+b,lb?6:0]});
+const bearSeq=()=>{const st=[[0,0,0,0,0],[4,4,-4,1,0],[8,8,-8,0,0],[12,4,-4,0,1]],f=[];
+  for(const c of[0,16])for(const s of st)f.push(bear(c+s[0],s[1],s[2],s[3],s[4]));
+  f.push(bear(32,0,0,0,0));const b=f.slice(1,-1).reverse();return[...f,...b].map(p=>F(p,.22));};
+
+const EX={
+jj:{n:"Jumping Jacks",cue:"Dopo collo, braccia e anche: atterra morbido sugli avampiedi, braccia tese sopra la testa.",front:1,f:[
+  F({...FR,h1:[22,74],h2:[-22,74],f1:[7,0],f2:[-7,0],e:[1,-1],k:[1,-1]},.32),
+  F({...FR,H:[0,73],S:[0,125],h1:[34,176],h2:[-34,176],f1:[26,0],f2:[-26,0],e:[-1,1],k:[1,-1]},.32)]},
+ac:{ph:"ac",n:"Arm Circles",cue:"Braccia tese all'altezza delle spalle, cerchi piccoli. A metà inverti il senso.",front:1,
+  f:ring(10,a=>({...FR,h1:[60+8*Math.cos(a),128+8*Math.sin(a)],h2:[-60-8*Math.cos(a),128+8*Math.sin(a)],f1:[8,0],f2:[-8,0],e:[-1,1],k:[1,-1]}),.09)},
+hc:{n:"Hip Circles",cue:"Mani sui fianchi, ginocchia morbide, cerchi ampi col bacino. Cambia verso a metà.",front:1,
+  f:ring(10,a=>{const x=9*Math.cos(a);return{...FR,H:[x,74+1.5*Math.sin(a)],S:[-x*.3,126],h1:[x+17,80],h2:[x-17,80],f1:[12,0],f2:[-12,0],e:[1,-1],k:[1,-1]}},.17)},
+sq:{ph:"sq",n:"Bodyweight Squats",cue:"Ritmo fluido, talloni a terra, ginocchia in linea con le punte.",f:[
+  F({f1:[4,0],f2:[2,0]},.7,.1),
+  F({H:[-22,42],S:[8,85],h1:[50,92],h2:[48,90],f1:[4,0],f2:[2,0]},.7,.1)]},
+iw:{ph:"iw",n:"Inchworm",cue:"Gambe più tese possibile, cammina con le mani fino al plank e torna indietro.",f:[
+  F({f1:[0,0],f2:[-3,0]},.8,.2),
+  F({H:[-6,72],S:[13,24],h1:[24,0],h2:[21,0],f1:[0,0],f2:[-3,0]},.6),
+  F({H:[-2,60],S:[43,34],h1:[60,0],h2:[57,0],f1:[0,0],f2:[-3,0]},.6),
+  F({...plank},.6,.5),
+  F({H:[-2,60],S:[43,34],h1:[60,0],h2:[57,0],f1:[0,0],f2:[-3,0]},.6),
+  F({H:[-6,72],S:[13,24],h1:[24,0],h2:[21,0],f1:[0,0],f2:[-3,0]},.8)]},
+hk:{n:"High Knees",cue:"Ginocchia all'altezza dell'anca, braccia che spingono, sugli avampiedi.",f:[
+  F({H:[0,80],S:[2,132],f1:[34,44],f2:[0,4],h1:[-16,100],h2:[22,112]},.28),
+  F({H:[0,80],S:[2,132],f1:[0,4],f2:[34,44],h1:[22,112],h2:[-16,100]},.28)]},
+
+pu:{ph:"pu",wk:35,n:"Push-up",cue:"Corpo in linea, gomiti a circa 45°, petto a un pugno da terra. Se cedi, continua sulle ginocchia.",f:[
+  F({...plank},.9,.15),
+  F({...plank,H:[74,15],S:[125,26]},.9,.1)]},
+pp:{wk:30,n:"Pike Push-up",cue:"Anche alte a V, scendi portando la testa davanti alle mani. Lavoro di spalle.",f:[
+  F({H:[36,67],S:[85,50],h1:[90,0],h2:[87,0],f1:[0,0],f2:[-3,0]},.9,.1),
+  F({H:[36,67],S:[71,29],h1:[90,0],h2:[87,0],f1:[0,0],f2:[-3,0]},.9,.1)]},
+wr:{wk:35,n:"Prone W Raises",cue:"A pancia in giù, braccia a W: solleva gomiti e mani stringendo le scapole. Collo neutro.",f:[
+  F({H:[0,11],S:[52,11],E1:[32,13],E2:[30,12],h1:[60,7],h2:[58,6],f1:[-76,4],f2:[-76,2]},1,.5),
+  F({H:[0,11],S:[51,24],E1:[36,32],E2:[34,31],h1:[60,38],h2:[58,37],f1:[-76,4],f2:[-76,2]},1,.4)]},
+rc:{ph:"rc",n:"Reverse Crunch",cue:"Porta le ginocchia al petto staccando il bacino. Scendi lento, niente slancio.",f:[
+  F({...sup,h1:[-4,4],h2:[-6,4],f1:[-36,46],f2:[-38,44],k:[-1,-1]},.8,.2),
+  F({H:[8,21],S:[60,12],h1:[-4,4],h2:[-6,4],f1:[8,58],f2:[6,56],k:[-1,-1]},1.1,.15)]},
+hb:{n:"Hollow Body Hold",cue:"Zona lombare incollata a terra, braccia e gambe lunghe. Se trema troppo, piega le ginocchia.",f:[
+  F({H:[0,9],S:[50,21],h1:[104,37],h2:[102,35],f1:[-74,25],f2:[-74,23],k:[-1,-1],e:[1,1]},1.4),
+  F({H:[0,9],S:[50,23],h1:[104,41],h2:[102,39],f1:[-74,29],f2:[-74,27],k:[-1,-1],e:[1,1]},1.4)]},
+
+ss:{ph:"sq",n:"Slow Squats",tag:"3 sec in discesa",cue:"Tre secondi a scendere, uno a salire. Sotto il parallelo se ci arrivi.",f:[
+  F({h1:[17,108],h2:[15,106],f1:[4,0],f2:[2,0]},3,.3),
+  F({H:[-22,42],S:[8,85],h1:[26,66],h2:[24,64],f1:[4,0],f2:[2,0]},1,.3)]},
+rl:{ph:"rl",n:"Alternating Reverse Lunges",cue:"Passo indietro, il ginocchio dietro sfiora terra, busto dritto. Alterna le gambe.",f:[
+  F({},.8,.1),
+  F({H:[-20,42],S:[-20,94],h1:[-17,40],h2:[-20,40],f1:[2,0],f2:[-74,4]},.8,.25),
+  F({},.8,.1),
+  F({H:[-20,42],S:[-20,94],h1:[-17,40],h2:[-20,40],f1:[-74,4],f2:[2,0]},.8,.25)]},
+gb:{ph:"gb",n:"Single-leg Glute Bridge",dur:"20+20 sec",sw:"gamba",cue:"Spingi col tallone, bacino in linea, stringi il gluteo in alto. A metà cambi gamba.",f:[
+  F({H:[0,11],S:[52,11],h1:[-4,4],h2:[-6,4],f1:[-30,0],f2:[-66,47],k:[-1,1]},.9,.2),
+  F({H:[4,37],S:[50,13],h1:[-4,4],h2:[-6,4],f1:[-30,0],f2:[-63,72],k:[-1,1]},.9,.6)]},
+cr:{ph:"cr",n:"Calf Raises",feet:1,cue:"Sali più in alto che puoi, un secondo di pausa, scendi lento.",f:[
+  F({H:[0,80],S:[0,132],h1:[2,76],h2:[-1,76],f1:[0,4],f2:[-2,4]},.7,.2),
+  F({H:[0,90],S:[0,142],h1:[2,86],h2:[-1,86],f1:[0,14],f2:[-2,14]},.8,.6)]},
+ws:{n:"Wall Sit",wall:-28,cue:"Schiena al muro, cosce parallele al pavimento, ginocchia a 90°. Respira.",f:[
+  F({H:[-20,40],S:[-20,92],h1:[14,46],h2:[12,44],f1:[18,0],f2:[16,0]},1.5),
+  F({H:[-20,41],S:[-20,93],h1:[14,47],h2:[12,45],f1:[18,0],f2:[16,0]},1.5)]},
+
+bp:{n:"Burpees",cue:"Giù, plank, su, salto. Atterra morbido. Meglio un ritmo costante che uno sprint.",f:[
+  F({f1:[0,0],f2:[-2,0]},.3),
+  F({H:[-6,30],S:[43,46],h1:[44,0],h2:[41,0],f1:[0,0],f2:[-2,0]},.3),
+  F({H:[-3,33],S:[44,56],h1:[44,0],h2:[41,0],f1:[-71,0],f2:[-74,0]},.35,.15),
+  F({H:[-6,30],S:[43,46],h1:[44,0],h2:[41,0],f1:[0,0],f2:[-2,0]},.3),
+  F({H:[0,94],S:[0,146],h1:[8,200],h2:[5,198],f1:[0,18],f2:[-2,16]},.3)]},
+bc:{n:"Bear Crawl",tag:"avanti e indietro",cue:"Ginocchia a 2-3 cm da terra, schiena piatta, mano e piede opposti insieme. Avanti e indietro.",f:bearSeq()},
+mc:{ph:"mc",n:"Mountain Climbers",cue:"Plank solido, spalle sopra i polsi, porta le ginocchia al petto alternandole.",f:[
+  F({...plank,f1:[72,8],f2:[0,0]},.28),
+  F({...plank,f1:[0,0],f2:[70,8]},.28)]},
+sj:{ph:"sj",n:"Squat Jumps",cue:"Squat profondo, esplodi verso l'alto con le braccia, riatterra morbido in squat.",f:[
+  F({H:[-20,40],S:[8,84],h1:[-22,62],h2:[-24,60],f1:[4,0],f2:[2,0]},.28,.35),
+  F({H:[0,96],S:[0,148],h1:[6,204],h2:[3,202],f1:[2,20],f2:[0,18]},.4,.05)]},
+st:{n:"Plank Shoulder Taps",cue:"Piedi larghi, bacino fermo: tocca la spalla opposta senza ruotare il busto.",f:[
+  F({...plank},.35),
+  F({...plank,E1:[100,30],h1:[117,51]},.35,.15),
+  F({...plank},.35),
+  F({...plank,E2:[98,30],h2:[115,51]},.35,.15)]},
+
+cc:{ph:"cc",n:"Cat-Cow Stretch",cue:"Inspira e inarca la schiena guardando avanti, espira e arrotonda portando il mento al petto. Lento.",f:[
+  F({...quad,c:12,hd:-55},2,.5),
+  F({...quad,H:[0,40],c:-9,hd:35},2,.5)]},
+tr:{n:"Thoracic Rotations",sw:"lato",tag:"1 min per lato",cue:"A quattro zampe, mano dietro la testa: apri il gomito verso il soffitto e seguilo con lo sguardo.",f:[
+  F({...quad,E1:[60,32],h1:[70,60],hd:-20},1.8,.3),
+  F({...quad,E1:[46,86],h1:[68,64],hd:35},1.8,.3)]},
+hs:{n:"90/90 Hip Switches",cue:"Seduto con le ginocchia a 90°, ruotale da un lato all'altro tenendo il busto alto.",front:1,f:[
+  F({H:[0,12],S:[0,64],hw:9,sw:12,h1:[30,4],h2:[-30,4],K1:[20,44],f1:[34,2],K2:[-20,44],f2:[-34,2]},1,.2),
+  F({H:[0,12],S:[2,64],hw:9,sw:12,h1:[30,4],h2:[-30,4],K1:[42,9],f1:[24,4],K2:[13,11],f2:[-28,4]},1,.8),
+  F({H:[0,12],S:[0,64],hw:9,sw:12,h1:[30,4],h2:[-30,4],K1:[20,44],f1:[34,2],K2:[-20,44],f2:[-34,2]},1,.2),
+  F({H:[0,12],S:[-2,64],hw:9,sw:12,h1:[30,4],h2:[-30,4],K1:[-13,11],f1:[28,4],K2:[-42,9],f2:[-24,4]},1,.8)]},
+hf:{ph:"hf",n:"Hip Flexor Stretch",sw:"lato",tag:"1 min per lato",cue:"Affondo con un ginocchio a terra: stringi il gluteo dietro e spingi il bacino in avanti.",f:[
+  F({H:[-6,40],S:[-6,92],h1:[16,46],h2:[14,44],f1:[30,0],f2:[-56,2]},2.2,1),
+  F({H:[4,36],S:[-2,88],h1:[6,148],h2:[18,42],f1:[30,0],f2:[-56,2]},2.2,1)]},
+dq:{n:"Deep Squat Hold",tag:"con pause",cue:"Talloni a terra, petto alto, gomiti che aprono le ginocchia. Alzati e riposa quando serve.",f:[
+  F({H:[-16,22],S:[-4,73],E1:[16,46],E2:[14,44],h1:[14,62],h2:[12,60],f1:[10,0],f2:[8,0]},2.5),
+  F({H:[-16,26],S:[-3,77],E1:[16,49],E2:[14,47],h1:[14,65],h2:[12,63],f1:[10,0],f2:[8,0]},2.5)]},
+cp:{ph:"cp",n:"Child's Pose",cue:"Siediti sui talloni, braccia lunghe in avanti, respira gonfiando la schiena.",f:[
+  F({H:[-6,18],S:[45,14],h1:[100,3],h2:[97,3],f1:[-10,2],f2:[-12,2],c:6,hd:-10},3),
+  F({H:[-6,21],S:[45,15],h1:[100,3],h2:[97,3],f1:[-10,2],f2:[-12,2],c:10,hd:-10},3)]},
+db:{n:"Respirazione diaframmatica",cue:"Mano sulla pancia: inspira 4 secondi gonfiando l'addome, espira 6 secondi.",f:[
+  F({...sup,h1:[22,16],h2:[30,15],f1:[-30,0],f2:[-33,0],k:[-1,-1]},4),
+  F({...sup,h1:[22,22],h2:[30,21],f1:[-30,0],f2:[-33,0],k:[-1,-1],c:8},5,.6)]}
+,
+nr:{ph:"nr",n:"Neck Tilts",cue:"Inclina piano la testa verso una spalla, poi verso l'altra. Spalle basse, niente scatti.",front:1,f:[
+  F({...FR,h1:[17,80],h2:[-17,80],f1:[7,0],f2:[-7,0],e:[1,-1],k:[1,-1]},.9,.3),
+  F({...FR,hd:-30,h1:[17,80],h2:[-17,80],f1:[7,0],f2:[-7,0],e:[1,-1],k:[1,-1]},.9,.6),
+  F({...FR,h1:[17,80],h2:[-17,80],f1:[7,0],f2:[-7,0],e:[1,-1],k:[1,-1]},.9,.3),
+  F({...FR,hd:30,h1:[17,80],h2:[-17,80],f1:[7,0],f2:[-7,0],e:[1,-1],k:[1,-1]},.9,.6)]},
+bk:{n:"Butt Kicks",cue:"Corsa sul posto portando i talloni verso i glutei. Busto dritto, appoggi leggeri.",f:[
+  F({H:[0,80],S:[2,132],f1:[-12,52],f2:[0,4],h1:[-16,100],h2:[22,112]},.28),
+  F({H:[0,80],S:[2,132],f1:[0,4],f2:[-12,52],h1:[22,112],h2:[-16,100]},.28)]},
+ls:{n:"Leg Swings",sw:"gamba",cue:"Oscilla una gamba avanti e indietro, ampiezza crescente, busto fermo. A metà cambia gamba.",f:[
+  F({H:[0,78],S:[-3,130],h1:[8,82],h2:[5,82],f1:[50,30],f2:[0,2]},.6),
+  F({H:[0,78],S:[5,130],h1:[8,82],h2:[5,82],f1:[-44,32],f2:[0,2]},.6)]},
+tt:{n:"Torso Twists",front:1,cue:"Piedi larghi, braccia all'altezza del petto: ruota il busto da un lato all'altro, bacino fermo.",f:[
+  F({...FR,H:[0,74],S:[4,126],h1:[48,112],h2:[22,114],f1:[16,0],f2:[-16,0],e:[-1,-1],k:[1,-1]},.6,.1),
+  F({...FR,H:[0,74],S:[-4,126],h1:[-22,114],h2:[-48,112],f1:[16,0],f2:[-16,0],e:[1,1],k:[1,-1]},.6,.1)]},
+sp:{n:"Scapular Push-ups",cue:"In plank a braccia tese: lascia scendere il petto tra le scapole, poi spingi via il pavimento.",f:[
+  F({...plank},.7,.1),F({...plank,S:[116,49]},.7,.1)]},
+qw:{qi:1,ph:"qw",cr:"Thomas Apfel · CC BY 3.0",vid:"https://insighttimer.com/freya/video-guided-meditations/how-to-stand-in-qigong-wuji-posture-tutorial",n:"Wuji Stance",fo:"Radicamento, postura, rilassamento",front:1,cue:"Piedi alla larghezza delle spalle, ginocchia morbide, braccia rilassate, colonna allungata. Senti il contatto dei piedi con il pavimento.",br:"naturale, dal naso, senza guidarlo.",f:[
+  F({hw:8,sw:12,H:[0,73],S:[0,125],h1:[24,68],h2:[-24,68],f1:[15,0],f2:[-15,0],e:[1,-1],k:[1,-1]},3),
+  F({hw:8,sw:12,H:[0,72.3],S:[0,124.6],h1:[24,67.5],h2:[-24,67.5],f1:[15,0],f2:[-15,0],e:[1,-1],k:[1,-1]},3)]},
+qo:{qi:1,ph:"qo",cr:"Thomas Apfel · CC BY-SA 3.0",vid:"https://patient.info/video/opening-the-chest",n:"Opening the Qi",fo:"Coordinazione tra respiro e movimento",cue:"Solleva le braccia davanti a te fino all'altezza delle spalle, poi abbassale lentamente piegando appena le ginocchia. Spalle morbide.",br:"inspira salendo, espira scendendo.",f:[
+  F({H:[0,71],S:[0,123],h1:[12,74],h2:[9,74],f1:[2,0],f2:[-2,0]},4),
+  F({H:[0,75],S:[0,127],h1:[52,122],h2:[49,121],f1:[2,0],f2:[-2,0]},4)]},
+qs:{qi:1,ph:"qs",cr:"Alexander Callegari · CC BY-SA 3.0 DE",vid:"https://patient.info/video/two-hands-support-the-heavens",n:"Two Hands Hold Up the Sky",fo:"Mobilità, apertura del torace, allungamento",front:1,cue:"Dita intrecciate davanti al ventre: porta le mani sopra la testa con i palmi verso l'alto, allunga dolcemente, poi scendi aprendo le braccia ai lati.",br:"inspira salendo, espira scendendo.",f:[
+  F({hw:8,sw:12,H:[0,73],S:[0,125],E1:[22,94],h1:[3,84],E2:[-22,94],h2:[-3,84],f1:[15,0],f2:[-15,0],k:[1,-1]},2),
+  F({hw:8,sw:12,H:[0,73],S:[0,125],E1:[28,118],h1:[3,128],E2:[-28,118],h2:[-3,128],f1:[15,0],f2:[-15,0],k:[1,-1]},2),
+  F({hw:8,sw:12,H:[0,75],S:[0,127],h1:[5,188],h2:[-5,188],e:[-1,1],f1:[15,0],f2:[-15,0],k:[1,-1]},2.5,1.5),
+  F({hw:8,sw:12,H:[0,73],S:[0,125],h1:[66,126],h2:[-66,126],e:[-1,1],f1:[15,0],f2:[-15,0],k:[1,-1]},2.5)]},
+qb:{qi:1,ph:"qb",cr:"Alexander Callegari · CC BY-SA 3.0 DE",vid:"https://patient.info/video/drawing-bow-arrow-fly",n:"Drawing the Bow",fo:"Stabilità delle gambe, coordinazione, apertura del torace",front:1,cue:"Gambe larghe e ginocchia piegate: una mano spinge di lato con l'indice in alto, l'altra tira verso il petto come tendendo un arco. Alterna i lati.",br:"inspira al centro, espira mentre tendi l'arco.",f:[
+  F({hw:9,sw:12,H:[0,58],S:[0,110],E1:[22,100],h1:[-6,112],E2:[-22,100],h2:[6,112],f1:[40,0],f2:[-40,0],k:[1,-1]},2,.3),
+  F({hw:9,sw:12,H:[0,58],S:[0,110],h1:[70,112],E2:[-34,112],h2:[-6,113],e:[-1,1],f1:[40,0],f2:[-40,0],k:[1,-1]},2,1.2),
+  F({hw:9,sw:12,H:[0,58],S:[0,110],E1:[22,100],h1:[-6,112],E2:[-22,100],h2:[6,112],f1:[40,0],f2:[-40,0],k:[1,-1]},2,.3),
+  F({hw:9,sw:12,H:[0,58],S:[0,110],E1:[34,112],h1:[6,113],h2:[-70,112],e:[-1,1],f1:[40,0],f2:[-40,0],k:[1,-1]},2,1.2)]},
+qc:{qi:1,ph:"qc",cr:"Diana from Tampa · CC BY 2.0",vid:"https://patient.info/video/cloud-hands-basic",n:"Cloud Hands – Yun Shou",fo:"Equilibrio, coordinazione, fluidità",front:1,cue:"Trasferisci il peso da un piede all'altro: le mani disegnano cerchi lenti davanti al corpo, il busto ruota appena, lo sguardo segue la mano alta.",br:"naturale e continuo, segue il ritmo del movimento.",f:[
+  F({hw:8,sw:12,H:[8,71],S:[6,123],E1:[38,118],h1:[24,140],E2:[-24,94],h2:[0,92],f1:[22,0],f2:[-22,0],k:[1,-1]},1.6),
+  F({hw:8,sw:12,H:[0,72],S:[0,124],E1:[30,104],h1:[8,100],E2:[-34,116],h2:[-14,126],f1:[22,0],f2:[-22,0],k:[1,-1]},1.6),
+  F({hw:8,sw:12,H:[-8,71],S:[-6,123],E1:[24,94],h1:[0,92],E2:[-38,118],h2:[-24,140],f1:[22,0],f2:[-22,0],k:[1,-1]},1.6),
+  F({hw:8,sw:12,H:[0,72],S:[0,124],E1:[34,116],h1:[14,126],E2:[-30,104],h2:[-8,100],f1:[22,0],f2:[-22,0],k:[1,-1]},1.6)]},
+qz:{qi:1,ph:"qz",cr:"Jonathan Bluestein · CC BY 3.0",vid:"https://patient.info/video/hug-your-tree",n:"Zhan Zhuang – Holding the Tree",fo:"Radicamento, stabilità, meditazione, postura",front:1,tag:"meditazione in piedi",cue:"Ginocchia morbide, braccia arrotondate davanti al petto come ad abbracciare un albero. Spalle basse, mento appena rientrato. Resta fermo e osserva le tensioni.",br:"naturale e lento verso il basso ventre. Mai trattenerlo.",f:[
+  F({hw:8,sw:12,H:[0,70],S:[0,122],E1:[42,100],h1:[10,114],E2:[-42,100],h2:[-10,114],f1:[16,0],f2:[-16,0],k:[1,-1]},3),
+  F({hw:8,sw:12,H:[0,69.4],S:[0,121.6],E1:[42.6,100],h1:[10,114.4],E2:[-42.6,100],h2:[-10,114.4],f1:[16,0],f2:[-16,0],k:[1,-1]},3)]},
+qg:{qi:1,vid:"https://patient.info/video/gathering-qi-into-the-lower-dantian-alternating-hands",n:"Gathering Qi – Lower Dantian",fo:"Rilassamento, concentrazione, chiusura",front:1,cue:"Mani sovrapposte sul basso ventre, sotto l'ombelico. Porta l'attenzione al centro del corpo e chiudi la pratica.",br:"tranquillo, l'addome si muove da solo.",f:[
+  F({hw:8,sw:12,H:[0,73],S:[0,125],E1:[28,98],h1:[3,84],E2:[-28,98],h2:[-3,84],f1:[15,0],f2:[-15,0],k:[1,-1]},3),
+  F({hw:8,sw:12,H:[0,73],S:[0,125.4],E1:[28.5,98],h1:[3,86],E2:[-28.5,98],h2:[-3,86],f1:[15,0],f2:[-15,0],k:[1,-1]},3)]}
+};
+
+
+const W={
+A:{t:"Upper body",col:"#d4ff3a",on:"#111",focus:"Petto, spalle, schiena, tricipiti e addominali.",list:["pu","pp","wr","rc","hb"]},
+B:{t:"Gambe e forza",col:"#d4ff3a",on:"#111",focus:"Gambe, glutei e forza.",list:["ss","rl","gb","cr","ws"]},
+C:{t:"Full body",col:"#d4ff3a",on:"#111",focus:"Full body, resistenza, core ed esplosività.",list:["bp","bc","mc","sj","st"]},
+D:{t:"Recupero attivo",col:"#d4ff3a",on:"#111",focus:"Mobilità, anche, colonna e respirazione. Si va lenti.",mob:[["cc",120],["tr",120],["hs",180],["hf",120],["dq",120],["cp",120],["db",120]]}
+};
+const DAYS=[["Lunedì","Lun","A"],["Martedì","Mar","B"],["Mercoledì","Mer","C"],["Giovedì","Gio","A"],["Venerdì","Ven","B"],["Sabato","Sab","C"],["Domenica","Dom","D"]];
+const BASE=["nr","ac","hc","jj"];
+const WU=[[...BASE,"iw","sp","hk"],[...BASE,"ls","sq","bk"],[...BASE,"tt","hk","sq"],[...BASE,"tt","sp","iw"],[...BASE,"iw","ls","bk"],[...BASE,"bk","hk","iw"]];
+const PLAN=i=>{const L=DAYS[i][2];if(L==="D")return{mob:W.D.mob};return{warm:WU[i],main:{list:W[L].list,rounds:3,rest:20,std:40,work:id=>EX[id].wk||40,wr:"40/20"}}};
+const QI={col:"#d4ff3a",on:"#111",list:["qw","qo","qs","qb","qc","qz","qg"],
+ T:{qw:[60,60,60,90,90,90,120],qo:[60,60,60,60,90,90,90],qs:[60,60,60,90,90,90,120],qb:[60,60,60,90,90,90,120],qc:[120,120,150,180,180,210,240],qz:[180,180,240,300,360,420,420],qg:[60,60,90,90,120,120,90]},
+ P:[["Foundation","Apprendimento dei movimenti, postura e respirazione naturale.","Sett. 1–2"],["Coordination","Coordinazione tra respiro e movimento, fluidità e rilassamento.","Sett. 3–4"],["Stability","Posizioni statiche più lunghe e stabilità migliore.","Sett. 5–6"],["Energy & Awareness","Zhan Zhuang, consapevolezza corporea e radicamento.","Sett. 7–8"],["Flow","Continuità dei movimenti, concentrazione ed equilibrio.","Sett. 9–10"],["Integration","Integrazione tra respiro, postura, stabilità e movimento.","Sett. 11–12"],["Daily Practice","Consolidamento della pratica. La durata non sale oltre i 20 minuti.","Sett. 13+"]]};
+const CFG={key:"allen",hair:0,qi:QI,warmTitle:"Riscaldamento",mobTitle:"Recupero attivo",mobSub:"7 esercizi a durata, tutto di fila",mobWord:["lento","ritmo"],
+ PH:{prep:"Stai pronto",warm:"Riscaldamento",work:"Lavoro",rest:"Recupero",mob:"Mobilità",qi:"Qigong"},restSkin:["#111111","#ffffff"],warmSkin:["#d4ff3a","#111111"],warmCol:"#ffffff",mobCol:{col:"#d4ff3a",on:"#111"},ready:"Stai pronto",bye:"Fatto. Ottimo lavoro.",
+ tip:pl=>pl.warm?"Riscaldamento di oggi: "+pl.warm.slice(4).map(id=>EX[id].n).join(", ")+".":""};
+
+
+/* ---------- solver ---------- */
+const ik=(r,t,l1,l2,s)=>{let dx=t[0]-r[0],dy=t[1]-r[1],d=Math.hypot(dx,dy);const u=d?[dx/d,dy/d]:[0,-1];let e=t;const mx=l1+l2-.01;
+  if(d>mx){d=mx;e=[r[0]+u[0]*d,r[1]+u[1]*d]}d=Math.max(d,Math.abs(l1-l2)+.5);
+  const a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  return[r,[r[0]+u[0]*a-s*h*u[1],r[1]+u[1]*a+s*h*u[0]],e]};
+const toe=(x,y)=>y<15?[x+Math.sqrt(225-y*y),0]:[x,y-15];
+const solve=p=>{const H=p.H,tl=p.tl||52;let dx=p.S[0]-H[0],dy=p.S[1]-H[1];const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;
+  const S=[H[0]+dx*tl,H[1]+dy*tl],r=p.hd*Math.PI/180,hx=dx*Math.cos(r)-dy*Math.sin(r),hy=dx*Math.sin(r)+dy*Math.cos(r);
+  const N=[S[0]+hx*17,S[1]+hy*17],a1=[S[0]+p.sw,S[1]],a2=[S[0]-p.sw,S[1]],l1=[H[0]+p.hw,H[1]],l2=[H[0]-p.hw,H[1]];
+  const A1=p.E1?[a1,p.E1,p.h1]:ik(a1,p.h1,30,28,p.e[0]),A2=p.E2?[a2,p.E2,p.h2]:ik(a2,p.h2,30,28,p.e[1]);
+  const L1=p.K1?[l1,p.K1,p.f1]:ik(l1,p.f1,38,38,p.k[0]),L2=p.K2?[l2,p.K2,p.f2]:ik(l2,p.f2,38,38,p.k[1]);
+  const T1=p.T1||toe(...L1[2]),T2=p.T2||toe(...L2[2]);
+  return[...H,...S,...N,...A1.flat(),...A2.flat(),...L1.flat(),...L2.flat(),p.c,...T1,...T2]};
+const ease=x=>.5-.5*Math.cos(Math.PI*x);
+for(const id in EX){const ex=EX[id];ex.fr=ex.f.map(f=>({k:solve(f.p),d:f.d,w:f.w}));ex.T=ex.fr.reduce((s,f)=>s+f.d+f.w,0);
+  let x0=1e9,x1=-1e9,y1=0;const add=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+  for(const{k}of ex.fr){for(let i=0;i<30;i+=2)if(i!==4)add(k[i],k[i+1]);const hr=CFG.hair?18:11;add(k[4]-hr,k[5]+hr);add(k[4]+hr,k[5]-hr);
+    if(ex.feet){add(k[31],k[32]);add(k[33],k[34])}}
+  if(ex.wall!=null){add(ex.wall,0);y1=Math.max(y1,ex.wall>-20?100:160)}
+  const pad=16,w=x1-x0+2*pad,h=y1+pad+8,W2=Math.max(w,h*4/3,190),H2=W2*.75,bot=8+(H2-h)*.3;
+  ex.vb=[(x0+x1)/2-W2/2,bot-H2,W2,H2]}
+const sample=(ex,t)=>{let tt=t%ex.T;const fr=ex.fr;for(let i=0;i<fr.length;i++){const f=fr[i];if(tt<f.w)return f.k;tt-=f.w;
+  if(tt<f.d){const a=f.k,b=fr[(i+1)%fr.length].k,q=ease(tt/f.d);return a.map((v,j)=>v+(b[j]-v)*q)}tt-=f.d}return fr[0].k};
+
+/* ---------- figure ---------- */
+const figs=[];const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mkFig=(id,host)=>{const ex=EX[id],[x,y,w,h]=ex.vb,fo=ex.front?1:.34;
+  host.innerHTML=`<svg class="fg" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" role="img" aria-label="${ex.n}"><g>
+  <line x1="${x}" x2="${x+w}" y1="1.5" y2="1.5" stroke-width="3" opacity=".2"/>
+  ${ex.wall!=null?`<line x1="${ex.wall-4}" x2="${ex.wall-4}" y1="0" y2="${ex.wall>-20?-110:-170}" stroke-width="5" opacity=".28"/>`:""}
+  <g opacity="${fo}"><path stroke-width="8.5"/><path stroke-width="10"/>${ex.feet?'<path stroke-width="6.5"/>':""}</g>
+  <path stroke-width="12.5"/>${CFG.hair?'<path stroke-width="6"/>':""}<circle r="10.3" fill="currentColor" stroke="none"/>
+  <path stroke-width="10"/>${ex.feet?'<path stroke-width="6.5"/>':""}<path stroke-width="8.5"/>${ex.pr?'<path class="pb1" stroke-width="3.5" opacity=".8"/><path class="pb2" stroke-width="4"/><path class="pb3" stroke-width="10"/>':""}</g></svg>`;
+  const ps=host.querySelectorAll("path:not([class])"),c=host.querySelector("circle"),pp=[...host.querySelectorAll("path[class]")];
+  const f={ex,ps,c,pp,t0:performance.now(),vis:true,host};figs.push(f);draw(f,ex.fr[0].k);return f};
+const q=(x,y)=>`${x.toFixed(1)} ${(-y).toFixed(1)}`;
+const pt=(k,i)=>q(k[i],k[i+1]);
+const limb=(k,i)=>`M${pt(k,i)}L${pt(k,i+2)}L${pt(k,i+4)}`;
+const draw=(f,k)=>{const p=f.ps,ex=f.ex;let j=0;
+  const dx=k[2]-k[0],dy=k[3]-k[1],n=Math.hypot(dx,dy)||1,cx=(k[0]+k[2])/2-k[30]*dy/n,cy=(k[1]+k[3])/2+k[30]*dx/n;
+  p[j++].setAttribute("d",limb(k,12));p[j++].setAttribute("d",limb(k,24));if(ex.feet)p[j++].setAttribute("d",`M${pt(k,28)}L${pt(k,33)}`);
+  p[j++].setAttribute("d",`M${pt(k,0)}Q${q(cx,cy)} ${pt(k,2)}`);
+  if(CFG.hair){let hx=k[4]-k[2],hy=k[5]-k[3];const hn=Math.hypot(hx,hy)||1;hx/=hn;hy/=hn;const N=[k[4],k[5]];let hair;
+    if(ex.front)hair=`M${q(N[0]+hx*9,N[1]+hy*9)}L${q(N[0]+hx*13,N[1]+hy*13)}`;
+    else if(ex.sup){const bx=hy,by=-hx;hair=`M${q(N[0]+bx*5,N[1]+by*5)}Q${q(N[0]+hx*10+bx*9,N[1]+hy*10+by*9)} ${q(N[0]+hx*18+bx*7,N[1]+hy*18+by*7)}`}
+    else{const bx=-hy,by=hx;hair=`M${q(N[0]+bx*7+hx*5,N[1]+by*7+hy*5)}Q${q(N[0]+bx*17+hx*2,N[1]+by*17+hy*2)} ${q(N[0]+bx*14-hx*12,N[1]+by*14-hy*12)}`}
+    p[j++].setAttribute("d",hair)}
+  f.c.setAttribute("cx",k[4].toFixed(1));f.c.setAttribute("cy",(-k[5]).toFixed(1));
+  p[j++].setAttribute("d",limb(k,18));if(ex.feet)p[j++].setAttribute("d",`M${pt(k,22)}L${pt(k,31)}`);p[j++].setAttribute("d",limb(k,6));
+  if(ex.pr){const IX={h1:10,h2:16,K1:20,K2:26,f1:22,f2:28};const P=a=>a==="mid"?[(k[10]+k[16])/2,(k[11]+k[17])/2]:a==="hip"?[k[0],k[1]+11]:[k[IX[a]],k[IX[a]+1]];
+    let b="",bar="",pl="";for(const r of ex.pr){if(r.t==="band"){b+=`M${q(...P(r.a))}L${q(...P(r.b))}`}else{const[x,y]=P(r.at);bar+=`M${q(x-8,y)}L${q(x+8,y)}`;pl+=`M${q(x-8,y+5)}L${q(x-8,y-5)}M${q(x+8,y+5)}L${q(x+8,y-5)}`}}
+    f.pp[0].setAttribute("d",b||"M0 0");f.pp[1].setAttribute("d",bar||"M0 0");f.pp[2].setAttribute("d",pl||"M0 0");if(!b)f.pp[0].setAttribute("d","");if(!bar){f.pp[1].setAttribute("d","");f.pp[2].setAttribute("d","")}}};
+const io=new IntersectionObserver(es=>es.forEach(e=>{const f=figs.find(g=>g.host===e.target);if(f)f.vis=e.isIntersecting}));
+const addFig=(id,host)=>{const f=mkFig(id,host);io.observe(host);return f};
+const dropFigs=()=>{for(let i=figs.length-1;i>=0;i--)if(figs[i]!==sesFig){io.unobserve(figs[i].host);figs.splice(i,1)}};
+const phHTML=ph=>`<img src="img/${ph}_0.jpg" alt=""><img src="img/${ph}_1.jpg" alt="">`;
+
+let sesFig=null,sesClock=0,lastRaf=performance.now();
+const loop=now=>{const dt=(now-lastRaf)/1000;lastRaf=now;
+  if(!RM){for(const f of figs)if(f.vis&&f!==sesFig)draw(f,sample(f.ex,(now-f.t0)/1000));
+    if(sesFig){if(S.run&&!S.paused)sesClock+=dt;draw(sesFig,sample(sesFig.ex,sesClock))}}
+  requestAnimationFrame(loop)};
+
+/* ---------- storage & dates ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(CFG.key+"."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(CFG.key+"."+k,JSON.stringify(v))}catch(e){}}};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const now0=new Date(),todayIdx=(now0.getDay()+6)%7;
+const monday=new Date(now0.getFullYear(),now0.getMonth(),now0.getDate()-todayIdx);
+const dateOf=i=>new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
+const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ---------- page ---------- */
+const $=id=>document.getElementById(id);
+let sel=todayIdx;
+const tgWarm=$("tgWarm"),tgSnd=$("tgSnd"),tgVoc=$("tgVoc");
+tgWarm.checked=store.get("warm",true);tgSnd.checked=store.get("snd",true);tgVoc.checked=store.get("voc",false);
+tgWarm.onchange=()=>{store.set("warm",tgWarm.checked);renderHero()};
+const tgQi=$("tgQi");tgQi.checked=store.get("qiAfter",false);$("tgQiL").hidden=!CFG.qi;tgQi.onchange=()=>{store.set("qiAfter",tgQi.checked);renderHero()};
+tgSnd.onchange=()=>store.set("snd",tgSnd.checked);tgVoc.onchange=()=>store.set("voc",tgVoc.checked);
+const LOG=()=>store.get("log",{});
+const colOf=L=>W[L];
+
+const renderWeek=()=>{const lg=LOG();
+  $("week").innerHTML=DAYS.map((d,i)=>{const k=ymd(dateOf(i)),e=lg[k],c=colOf(d[2]);
+    return`<button style="--c:${c.col};--on2:${c.on}" class="${i===todayIdx?"today":""} ${e?"st":""} ${e&&e.done?"dn2":""}" aria-pressed="${i===sel}" data-i="${i}" aria-label="${d[0]} ${dateOf(i).getDate()}, ${c.t}${e?(e.done?", completata":", avviata"):""}"><span class="dn">${dateOf(i).getDate()}</span><b>${d[1]}</b><span class="lt">${d[2]}</span><span class="ck">${CHK}</span></button>`}).join("")};
+$("week").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel=+b.dataset.i;renderAll()};
+
+let cm=new Date(now0.getFullYear(),now0.getMonth(),1);
+const renderMonth=()=>{const lg=LOG(),y=cm.getFullYear(),m=cm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  $("cMon").textContent=MESI[m]+" "+y;
+  let h=["L","M","M","G","V","S","D"].map(x=>`<span class="h">${x}</span>`).join("");for(let i=0;i<first;i++)h+='<span class="c o"></span>';let n=0;
+  const qd=new Set(CFG.qi?QS().hist.filter(h=>h.full||h.short).map(h=>h.d):[]);
+  for(let d=1;d<=days;d++){const k=ymd(new Date(y,m,d)),e=lg[k],c=e?colOf(e.w)||colOf(DAYS[0][2]):null;if(e)n++;
+    h+=`<span class="c ${k===ymd(now0)?"t":""} ${e?(e.done?"f":"s"):""}" ${c?`style="--cc:${c.col};--co:${c.on}"`:""} ${e?`title="${c.t}${e.done?" · completata":" · avviata"}"`:""}>${d}${e?CHK:""}${qd.has(k)?'<i class="qd"></i>':""}</span>`}
+  $("mon").innerHTML=h;$("cCnt").innerHTML=`<b style="color:var(--ink)">${n}</b> ${n===1?"sessione":"sessioni"} a ${MESI[m]}`;$("cCnt2").textContent=n+(n===1?" sessione":" sessioni")};
+$("cPrev").onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);renderMonth()};
+$("cNext").onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);renderMonth()};
+
+const vidURL=ex=>"https://www.youtube.com/results?search_query="+encodeURIComponent(ex.n+(ex.qi?" qigong":" exercise how to"));
+const ARR='<span class="arr"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></span>';
+const card=(id,i,dur,hl,c)=>{const ex=EX[id];
+  const media=ex.ph?`<div class="media ph"><div class="xf">${phHTML(ex.ph)}</div></div><div class="stk" data-ex="${id}"></div>`:`<div class="media glow" ${c?`style="--c:${c}"`:""}><div class="fig" data-ex="${id}"></div></div>`;
+  return`<button class="card" data-open="${id}" data-dur="${dur}" ${c?`style="--c:${c}"`:""} aria-label="${ex.n}, ${dur}. Dettagli">${media}<div class="ctop"><div><h4>${ex.n}</h4><small>${ex.tag?ex.tag:(ex.m||ex.fo||"").split(",")[0]}</small></div>${ARR}</div><div class="cbot"><span class="dur ${hl?"x":""}">${dur}</span><span class="num">${String(i).padStart(2,"0")}</span></div></button>`};
+let shFig=null;
+const openSheet=(id,dur)=>{const ex=EX[id],box=$("sheetIn");
+  const lines=[["Muscoli",ex.m],["Serve",ex.gear],["Respiro",ex.br],["Focus",ex.fo]].filter(x=>x[1]).map(x=>`<p class="mu"><b>${x[0]}</b> · ${x[1]}</p>`).join("");
+  const PLAYI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+  box.innerHTML=`<div class="smed glow">${ex.ph?`<div class="xf">${phHTML(ex.ph)}</div><div class="stk" id="shF"></div>`:`<div class="fig" id="shF"></div>`}</div>
+   <div class="shd2"><h3>${ex.n}</h3><span class="dur x">${dur}</span></div>
+   <p>${ex.tag?`<strong>${ex.tag[0].toUpperCase()+ex.tag.slice(1)}.</strong> `:""}${ex.cue}</p>${lines}${ex.cr?`<p class="mu" style="font-size:12.5px">Foto: ${ex.cr} · Wikimedia Commons (b/n, ritagliata)</p>`:""}
+   <div class="lk">${ex.vid?`<a href="${ex.vid}" target="_blank" rel="noopener">${PLAYI}Video di riferimento</a>`:""}<a href="${vidURL(ex)}" target="_blank" rel="noopener">${PLAYI}${ex.vid?"Altri su YouTube":"Video tutorial"}</a><button class="pb" data-close style="min-height:46px">Chiudi</button></div>`;
+  if(shFig){figs.splice(figs.indexOf(shFig),1)}shFig=mkFig(id,$("shF"));$("sheet").hidden=false};
+const closeSheets=()=>{$("sheet").hidden=true;$("setSheet").hidden=true;if(shFig){const k=figs.indexOf(shFig);if(k>-1)figs.splice(k,1);shFig=null}};
+document.addEventListener("click",e=>{const c=e.target.closest("[data-open]");if(c){openSheet(c.dataset.open,c.dataset.dur);return}
+  if(e.target.closest("[data-close]")||e.target.classList.contains("sheet"))closeSheets()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ses").hidden)closeSheets()});
+$("setBtn").onclick=()=>{$("setSheet").hidden=false};
+const syncQT=()=>document.querySelectorAll("#qt [data-tg]").forEach(b=>b.setAttribute("aria-pressed",$(b.dataset.tg).checked));
+document.getElementById("qt").addEventListener("click",ev=>{const b=ev.target.closest("[data-tg]");if(!b)return;const cb=$(b.dataset.tg);cb.checked=!cb.checked;cb.dispatchEvent(new Event("change"));syncQT()});
+["tgSnd","tgVoc","tgWarm"].forEach(id=>$(id).addEventListener("change",syncQT));
+const fmtMin=s=>Math.round(s/60)+" min";
+const dsec=s=>s>=60?s/60+" min":s+" sec";
+
+const renderHero=()=>{const d=DAYS[sel],pl=PLAN(sel),c=colOf(d[2]),segs=build(sel),tot=segs.reduce((s,x)=>s+x.dur,0)-10;
+  $("hDay").textContent=(sel===todayIdx?"Oggi · ":d[1]+" · ")+(pl.main?"Allenamento "+d[2]:"Giorno di recupero");
+  $("hello").textContent=(sel===todayIdx?"Oggi · ":"")+`${d[0]} ${dateOf(sel).getDate()} ${MESI[dateOf(sel).getMonth()]}`;
+  $("hTitle").textContent=c.t;$("hFocus").textContent=c.focus;
+  $("hStats").innerHTML=(pl.main?[[fmtMin(tot),"durata"],[pl.main.rounds+" giri",pl.main.list.length+" esercizi"],[pl.main.wr,"lavoro / recupero"]]:[[fmtMin(tot),"durata"],[pl.mob.length+"",  "esercizi"],[CFG.mobWord[0],CFG.mobWord[1]]]).map(s=>`<div><b>${s[0]}</b><small>${s[1]}</small></div>`).join("");
+  $("hTip").textContent=CFG.tip?CFG.tip(pl):"";
+  $("tgWarmL").hidden=!pl.warm;$("qtWarm").hidden=!pl.warm;syncQT()};
+const renderAll=()=>{const d=DAYS[sel],c=colOf(d[2]),pl=PLAN(sel);
+  const r=document.documentElement.style;r.setProperty("--ac",c.col);r.setProperty("--on",c.on);
+  renderWeek();renderHero();dropFigs();
+  const first=pl.main?pl.main.list[0]:pl.mob[0][0];
+  addFig(first,$("hFig"));const hb=$("hBg");if(EX[first].ph){hb.className="hbg xf";hb.innerHTML=phHTML(EX[first].ph)}else{hb.className="hbg";hb.innerHTML=""}
+  $("secWarm").hidden=!pl.warm;$("secMain").hidden=!pl.main;$("secMob").hidden=!pl.mob;$("secAbs").hidden=!pl.abs;
+  if(pl.abs){$("aTitle").textContent=CFG.absTitle;$("aSub").textContent=`Cambia a ogni allenamento · ${pl.abs.list.length} esercizi`;
+    $("gAbs").innerHTML=pl.abs.list.map((id,i)=>{const ex=EX[id];return card(id,i+1,ex.sw&&ex.sw!=="piede"?`${pl.abs.work/2} + ${pl.abs.work/2} sec`:`${pl.abs.work} sec`,0,CFG.absCol.col)}).join("")}
+  if(pl.warm){$("wTitle").textContent=CFG.warmTitle;$("wSub").textContent=`${pl.warm.length} esercizi × 30 sec · ${Math.floor(pl.warm.length/2)}:${pl.warm.length%2?"30":"00"} min`;
+    $("gWarm").innerHTML=pl.warm.map((id,i)=>card(id,i+1,"30 sec",0,CFG.warmCol)).join("")}
+  if(pl.main){$("mTitle").textContent=d[2]+" · "+c.t;$("mSub").textContent=`${pl.main.list.length} esercizi · ${pl.main.rounds} giri · recupero ${pl.main.rest} sec`;
+    $("gMain").innerHTML=pl.main.list.map((id,i)=>{const w=pl.main.work(id),ex=EX[id];return card(id,i+1,ex.sw&&ex.sw!=="piede"?`${w/2} + ${w/2} sec`:`${w} sec`,w!==pl.main.std,c.col)}).join("")}
+  if(pl.mob){$("oTitle").textContent=CFG.mobTitle;$("oSub").textContent=CFG.mobSub;
+    $("gMob").innerHTML=pl.mob.map(([id,s],i)=>card(id,i+1,dsec(s),0,CFG.mobCol.col)).join("")}
+  document.querySelectorAll(".card [data-ex]").forEach(h=>{if(!h.closest("[hidden]"))addFig(h.dataset.ex,h)});
+  renderMonth();renderQi();if(CFG.after)CFG.after();
+  try{history.replaceState(null,"","#"+DAYS[sel][1].toLowerCase())}catch(e){}};
+
+$("calB").innerHTML=DAYS.map((d,i)=>{const pl=PLAN(i),c=colOf(d[2]);const chip=(L)=>`<span class="lt2" style="background:${colOf(L).col};color:${colOf(L).on}">${L}</span>`;
+  return`<li><span class="d">${d[0]}</span>${chip(d[2])}<span class="n">${c.t}</span><span class="m">${fmtMin(build(i).reduce((s,x)=>s+x.dur,0)-10)}</span></li>`}).join("");
+
+/* ---------- session ---------- */
+function build(di){const pl=PLAN(di),s=[],warm=pl.warm&&tgWarm.checked;
+  const first=warm?pl.warm[0]:pl.main?pl.main.list[0]:pl.mob[0][0];
+  s.push({ty:"prep",dur:10,ex:first});
+  if(warm){pl.warm.forEach((id,i)=>s.push({ty:"warm",dur:30,ex:id,i:i+1,n:pl.warm.length}));if(pl.main)s.push({ty:"rest",dur:15,ex:pl.main.list[0],lab:"Si parte"})}
+  if(pl.main){const L=pl.main.list,n=L.length;for(let r=1;r<=pl.main.rounds;r++)L.forEach((id,i)=>{s.push({ty:"work",dur:pl.main.work(id),ex:id,r,R:pl.main.rounds,i:i+1,n});
+    if(!(r===pl.main.rounds&&i===n-1))s.push({ty:"rest",dur:pl.main.rest,ex:L[(i+1)%n]})});
+    if(pl.abs){s.push({ty:"rest",dur:20,ex:pl.abs.list[0],lab:CFG.absTitle});pl.abs.list.forEach((id,i,a)=>{s.push({ty:"abs",dur:pl.abs.work,ex:id,i:i+1,n:a.length});if(i<a.length-1)s.push({ty:"rest",dur:pl.abs.rest,ex:a[i+1]})})}
+    if(pl.mob)s.push({ty:"rest",dur:20,ex:pl.mob[0][0],lab:CFG.mobTitle})}
+  if(pl.mob)pl.mob.forEach(([id,d],i)=>s.push({ty:"mob",dur:d,ex:id,i:i+1,n:pl.mob.length}));
+  if(CFG.qi&&tgQi.checked){s.push({ty:"rest",dur:20,ex:CFG.qi.list[0],lab:"Qigong"});s.push(...qiSegs(false))}
+  return s}
+const QS=()=>store.get("qi",{p:0,c:0,lock:false,last:null,hist:[]});
+const qiSegs=short=>{const ph=short?0:QS().p;return CFG.qi.list.map((id,i)=>({ty:"qi",dur:CFG.qi.T[id][ph],ex:id,i:i+1,n:CFG.qi.list.length}))};
+const fdur=s=>s%60?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} min`:`${s/60} min`;
+
+const S={run:false,paused:false,segs:[],i:0,end:0,rem:0,last:99,sw:false,t0:0,lock:null};
+let ac=null,keep=null;
+const silentWav=()=>{const n=8000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))};
+const audioOn=()=>{try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  try{if(!keep){keep=new Audio(silentWav());keep.loop=true;keep.setAttribute("playsinline","");keep.volume=.01}keep.play().catch(()=>{})}catch(e){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(e){ac=null}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.run)audioOn()});
+const beep=(f,d,v=.35,type="square",at=0)=>{if(!tgSnd.checked||!ac)return;if(ac.state!=="running"){try{ac.resume()}catch(e){}}const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)};
+const sayNow=txt=>{if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="it-IT";u.rate=1;const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+const say=txt=>{if(!tgVoc.checked||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="it-IT";u.rate=1.05;speechSynthesis.speak(u)}catch(e){}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const wake=async()=>{try{if("wakeLock" in navigator&&!S.lock){S.lock=await navigator.wakeLock.request("screen");S.lock.addEventListener("release",()=>S.lock=null)}}catch(e){}};
+const unwake=()=>{try{S.lock&&S.lock.release()}catch(e){}S.lock=null};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.run)wake()});
+
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):String(s)};
+const nextEx=i=>{for(let j=i+1;j<S.segs.length;j++)if(S.segs[j].ty!=="rest")return S.segs[j];return null};
+const SKIN=g=>{const L=DAYS[sel][2];if(g.ty==="rest"||g.ty==="prep")return CFG.restSkin;if(g.ty==="warm"&&CFG.warmSkin)return CFG.warmSkin;if(g.ty==="chi")return["#d4ff3a","#111"];if(g.ty==="mob")return[CFG.mobCol.col,CFG.mobCol.on];if(g.ty==="qi")return[CFG.qi.col,CFG.qi.on||"#fff"];if(g.ty==="abs")return[CFG.absCol.col,CFG.absCol.on];return[colOf(L).col,colOf(L).on]};
+
+const show=()=>{const g=S.segs[S.i],ex=EX[g.ex],ses=$("ses"),rest=g.ty==="rest"||g.ty==="prep",[sb,so]=SKIN(g);
+  ses.style.setProperty("--sb",sb);ses.style.setProperty("--so",so);ses.classList.toggle("isrest",rest);
+  $("sBig").textContent=g.ty==="prep"?CFG.ready:"Pausa";
+  $("sPhase").textContent=g.lab||CFG.PH[g.ty];
+  $("sLeft").textContent="";$("sInfo").textContent=g.ty==="work"?`Giro ${g.r}/${g.R} · ${g.i}/${g.n}`:g.ty==="warm"||g.ty==="mob"||g.ty==="qi"||g.ty==="abs"||g.ty==="chi"?`${g.i}/${g.n}`:"";
+  $("sPre").textContent=rest?"Prossimo":ex.tag?ex.tag[0].toUpperCase()+ex.tag.slice(1):"";
+  $("sName").textContent=ex.n;$("sCue").textContent=ex.cue;$("sBr").textContent=ex.br?"Respiro · "+ex.br:"";
+  const nx=nextEx(S.i);$("sNext").textContent=rest?"":nx?"Dopo: "+EX[nx.ex].n:"Ultimo, dai tutto";
+  if(sesFig){figs.splice(figs.indexOf(sesFig),1)}sesFig=mkFig(g.ex,$("sFig"));sesClock=0;
+  const sp=$("sPh");if(ex.ph){sp.innerHTML=phHTML(ex.ph);sp.hidden=false}else sp.hidden=true;
+  const tot=S.segs.reduce((s,x)=>s+x.dur,0),past=S.segs.slice(0,S.i).reduce((s,x)=>s+x.dur,0);$("sProg").style.width=(past/tot*100)+"%"};
+
+const enter=(i,fromEnd)=>{S.i=i;const g=S.segs[i],t=performance.now();S.end=fromEnd?S.end+g.dur*1000:t+g.dur*1000;S.last=99;S.sw=false;show();
+  const ex=EX[g.ex];
+  if(g.ty==="rest"){beep(520,.5,.22,"sine");buzz(200);say("Pausa. Prossimo: "+ex.n)}
+  else if(g.ty==="prep"){say("Preparati. Si parte con "+ex.n)}
+  else if(g.ty==="qi"){beep(392,1.6,.2,"sine");beep(587,1.6,.12,"sine",.05);say(ex.n+". "+(ex.br||""))}
+  else{beep(1046,.7,.3,"square");buzz([120,60,120]);say(ex.n+". "+ex.cue)}
+  tick()};
+const logDay=done=>{const lg=LOG(),k=ymd(new Date());lg[k]={w:DAYS[sel][2],done:done||(lg[k]&&lg[k].done)||false};store.set("log",lg);renderWeek();renderMonth()};
+const finish=()=>{S.run=false;setTimeout(()=>{if(!S.run&&keep)keep.pause()},3000);clearInterval(S.iv);unwake();if(S.kind==="day")logDay(true);
+  const qmsg=S.segs.some(x=>x.ty==="qi")?regQi(!S.qiSkip,S.qiShort):"";
+  const mins=Math.max(1,Math.round((performance.now()-S.t0)/60000)),L=DAYS[sel][2];if(S.kind==="chi"&&self.chiDone){self.chiDone(mins)}
+  $("sEndTxt").textContent=(S.kind==="qi"?`Qigong · ${mins} min.`:`${DAYS[sel][0]} · ${L} ${colOf(L).t} · ${mins} min.`)+(qmsg?" "+qmsg:"");
+  const ask=S.kind==="day"&&CFG.qi&&!S.segs.some(x=>x.ty==="qi");$("eQi").hidden=!ask;
+  if(ask){const st=QS(),tot=CFG.qi.list.reduce((a,id)=>a+CFG.qi.T[id][st.p],0);$("eQiTxt").textContent=`Fase ${CFG.qi.P[st.p][0]} · ${fdur(tot)}. Ottimo come defaticamento.`;$("eQiShort").hidden=tot<=600}
+  $("eClose").textContent=ask?"No, grazie":"Chiudi";
+  $("sEnd").hidden=false;beep(784,.18,.25,"square");beep(988,.18,.25,"square",.2);beep(1318,.6,.3,"square",.4);say(CFG.bye)};
+function tick(){if(!S.run||S.paused)return;const g=S.segs[S.i];let rem=(S.end-performance.now())/1000;
+  if(rem<=0){if(S.i+1<S.segs.length)enter(S.i+1,true);else{$("sTime").textContent="0";finish()}return}
+  $("sTime").textContent=fmt(rem);
+  const left=rem+S.segs.slice(S.i+1).reduce((a,x)=>a+x.dur,0);{const L2=Math.ceil(left);$("sLeft").textContent=" · restano "+Math.floor(L2/60)+":"+String(L2%60).padStart(2,"0")}
+  const sec=Math.ceil(rem);
+  if(sec!==S.last){S.last=sec;if(sec<=5){if(g.ty==="qi")beep(523,.18,.1,"sine");else beep(sec===1?988:784,.13,.28);const cd=$("sCd");cd.textContent=sec;cd.classList.remove("on");void cd.offsetWidth;cd.classList.add("on");$("ses").classList.add("cdn")}else $("ses").classList.remove("cdn")}
+  const ex=EX[g.ex];
+  if(ex.sw&&!S.sw&&rem<=g.dur/2&&g.ty!=="rest"&&g.ty!=="prep"){S.sw=true;const m=$("sSw");m.firstChild.textContent="Cambia "+ex.sw;m.classList.remove("on");void m.offsetWidth;m.classList.add("on");beep(880,.15,.28);beep(880,.15,.28,"square",.22);buzz([100,80,100]);say("Cambia "+ex.sw)}}
+
+const setPlayIco=()=>{$("playIco").innerHTML=S.paused?'<path d="M7 4.5v15l12.5-7.5z"/>':'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';$("bPlay").setAttribute("aria-label",S.paused?"Riprendi":"Pausa");$("ses").classList.toggle("paused",S.paused)};
+const pause=()=>{if(S.paused)return;S.paused=true;S.rem=S.end-performance.now();setPlayIco()};
+const resume=()=>{if(!S.paused)return;audioOn();S.paused=false;S.end=performance.now()+S.rem;setPlayIco();tick()};
+
+const startSes=(segs,kind,short)=>{audioOn();try{const bf=ac.createBuffer(1,1,22050),sr=ac.createBufferSource();sr.buffer=bf;sr.connect(ac.destination);sr.start(0)}catch(e){ac=null}
+  try{if(tgVoc.checked&&"speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+  S.segs=segs;S.kind=kind;S.qiShort=!!short;S.qiSkip=false;S.run=true;S.paused=false;S.t0=performance.now();setPlayIco();if(kind==="day")logDay(false);
+  $("sEnd").hidden=true;$("sDlg").hidden=true;$("ses").hidden=false;document.body.style.overflow="hidden";
+  wake();enter(0);clearInterval(S.iv);S.iv=setInterval(tick,100)};
+$("start").onclick=()=>startSes(build(sel),"day");
+$("bPlay").onclick=()=>S.paused?resume():pause();
+$("sSay").onclick=()=>{const g=S.segs[S.i];if(!g)return;const ex=EX[g.ex];sayNow((g.ty==="rest"||g.ty==="prep"?"Prossimo: ":"")+ex.n+". "+ex.cue+(ex.br?" Respiro: "+ex.br:""))};
+$("bRst").onclick=()=>{if(!S.run)return;const p=S.paused;enter(S.i);if(p){S.rem=S.segs[S.i].dur*1000;$("sTime").textContent=fmt(S.segs[S.i].dur)}};
+$("bNext").onclick=()=>{if(!S.run)return;if(S.segs[S.i].ty==="qi")S.qiSkip=true;const p=S.paused;if(S.i+1<S.segs.length){enter(S.i+1);if(p){S.rem=S.segs[S.i].dur*1000;$("sTime").textContent=fmt(S.segs[S.i].dur)}}else finish()};
+$("bPrev").onclick=()=>{if(!S.run)return;const g=S.segs[S.i],el=g.dur-(S.paused?S.rem:S.end-performance.now())/1000;
+  const i=el>2||S.i===0?S.i:S.i-1;const p=S.paused;enter(i);if(p){S.rem=S.segs[i].dur*1000;$("sTime").textContent=fmt(S.segs[i].dur)}};
+const close=()=>{S.run=false;setTimeout(()=>{if(!S.run&&keep)keep.pause()},3000);clearInterval(S.iv);unwake();try{speechSynthesis.cancel()}catch(e){}
+  if(sesFig){figs.splice(figs.indexOf(sesFig),1);sesFig=null}$("ses").hidden=true;document.body.style.overflow="";$("ses").classList.remove("cdn","paused")};
+$("sClose").onclick=()=>{if(!S.run)return close();pause();$("sDlg").hidden=false};
+$("dNo").onclick=()=>{$("sDlg").hidden=true;resume()};
+$("dYes").onclick=()=>{$("sDlg").hidden=true;close()};
+$("eClose").onclick=close;
+document.addEventListener("keydown",e=>{if($("ses").hidden)return;if(e.key===" "){e.preventDefault();if(S.run)S.paused?resume():pause()}
+  else if(e.key==="ArrowRight")$("bNext").click();else if(e.key==="ArrowLeft")$("bPrev").click();else if(e.key==="Escape")$("sClose").click()});
+
+const regQi=(full,short)=>{if(!CFG.qi)return"";const st=QS(),k=ymd(new Date());let msg="";
+  st.hist.push({d:k,p:short?0:st.p,short:!!short,full:!!full});st.hist=st.hist.slice(-200);
+  if(!full)msg="Qigong non completo: non conta per la progressione.";
+  else if(short)msg="Sessione breve registrata (non accelera le fasi).";
+  else if(st.lock)msg="Qigong registrato. Progressione bloccata.";
+  else if(st.last===k)msg="Qigong registrato. Oggi era già stato contato.";
+  else{st.c++;st.last=k;msg=`Qigong: sessione ${st.c}/14 della fase ${CFG.qi.P[st.p][0]}.`;
+    if(st.c>=14&&st.p<CFG.qi.P.length-1){st.p++;st.c=0;msg=`Nuova fase raggiunta: ${CFG.qi.P[st.p][0]}. Dalla prossima sessione le durate si aggiornano da sole.`;showToast(msg)}}
+  store.set("qi",st);renderQi();renderMonth();return msg};
+const showToast=t=>{let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";document.body.appendChild(el)}el.textContent=t;el.classList.remove("on");void el.offsetWidth;el.classList.add("on")};
+function renderQi(){if(!CFG.qi)return;const st=QS(),Q=CFG.qi,ph=Q.P[st.p];
+  $("qN").textContent=st.p+1;$("qNt").textContent=Q.P.length;$("qName").textContent=ph[0];$("qWk").textContent=ph[2];$("qFocus").textContent=ph[1];
+  $("qBar").style.width=(st.p===Q.P.length-1?100:st.c/14*100)+"%";
+  $("qCnt").textContent=st.p===Q.P.length-1?"Fase finale: durata stabile a 20 min.":`${st.c} / 14 sessioni valide per la fase successiva`;
+  const tot=Q.list.reduce((a,id)=>a+Q.T[id][st.p],0);$("qMin").textContent=fdur(tot);
+  $("qLock").checked=!!st.lock;$("qPrev").disabled=st.p===0;
+  $("gQi").innerHTML=Q.list.map((id,i)=>card(id,i+1,fdur(Q.T[id][st.p]),Q.T[id][st.p]!==Q.T[id][0],Q.col)).join("");
+  $("gQi").querySelectorAll("[data-ex]").forEach(h=>addFig(h.dataset.ex,h));
+  const H=st.hist.slice(-10).reverse();$("qHist").innerHTML=H.length?H.map(h=>{const d=new Date(h.d+"T12:00:00");return`<li><span>${d.getDate()} ${MESI[d.getMonth()].slice(0,3)}</span><span>${Q.P[h.p][0]}</span><span>${h.short?"breve":h.full?"completa":"incompleta"}</span></li>`}).join(""):"<li><span>Ancora nessuna sessione.</span></li>"}
+if(CFG.qi){
+  $("eQiYes").onclick=()=>{$("sEnd").hidden=true;startSes([{ty:"prep",dur:10,ex:CFG.qi.list[0]},...qiSegs(false)],"qi")};
+  $("eQiShort").onclick=()=>{$("sEnd").hidden=true;startSes([{ty:"prep",dur:10,ex:CFG.qi.list[0]},...qiSegs(true)],"qi",true)};
+  $("qStart").onclick=()=>startSes([{ty:"prep",dur:10,ex:CFG.qi.list[0]},...qiSegs(false)],"qi");
+  $("qShort").onclick=()=>startSes([{ty:"prep",dur:10,ex:CFG.qi.list[0]},...qiSegs(true)],"qi",true);
+  $("qLock").onchange=e=>{const st=QS();st.lock=e.target.checked;store.set("qi",st);renderQi()};
+  $("qRep").onclick=()=>{const st=QS();st.c=0;store.set("qi",st);renderQi();showToast("Fase "+CFG.qi.P[st.p][0]+" ripartita da zero.")};
+  $("qPrev").onclick=()=>{const st=QS();if(st.p>0){st.p--;st.c=0;store.set("qi",st);renderQi();showToast("Tornato alla fase "+CFG.qi.P[st.p][0]+".")}};
+}
+if(CFG.init)CFG.init({renderAll,store});
+const hk=(location.hash||"").slice(1);const hi=DAYS.findIndex(d=>d[1].toLowerCase()===hk);if(hi>=0)sel=hi;
+renderAll();requestAnimationFrame(loop);
+
+(()=>{const T=(id,v,h)=>{const e=$(id);if(!e)return;if(h){if(e.innerHTML!==v)e.innerHTML=v}else if(e.textContent!==v)e.textContent=v};
+ const TIPS=["I muscoli crescono mentre dormi: 7–9 ore sono metà dell'allenamento.","Un bicchiere d'acqua prima di iniziare, uno dopo.","Tecnica prima della velocità. Se la forma cede, rallenta.","Espira nello sforzo, inspira nel ritorno.","La domenica è recupero attivo. Non è un giorno perso.","Meglio 20 minuti fatti bene che un'ora rimandata."];
+ const STL=(()=>{for(let i=0;i<7;i++){const p=PLAN(i);if(p.mob)return p.mob}return[]})();
+ const stS=()=>STL.reduce((a,m)=>a+m[1],0);
+ const run0=$("start").onclick;
+ let mix=store.get("mix",["cal"]);
+ const has=k=>mix.includes(k);
+ const calOK=()=>!!PLAN(sel).main;
+ const segsCal=()=>{const q=tgQi.checked;tgQi.checked=false;const r=build(sel);tgQi.checked=q;return r};
+ const segsSt=()=>STL.map(([id,d],i)=>({ty:"mob",dur:d,ex:id,i:i+1,n:STL.length}));
+ const composed=()=>{let out=[];const c=has("cal")&&calOK();
+  if(c)out=segsCal();
+  if(has("st")){if(out.length)out.push({ty:"rest",dur:20,ex:STL[0][0],lab:"Stretching"});else out.push({ty:"prep",dur:10,ex:STL[0][0]});out.push(...segsSt())}
+  if(has("qi")){if(out.length)out.push({ty:"rest",dur:20,ex:CFG.qi.list[0],lab:"Qigong"});else out.push({ty:"prep",dur:10,ex:CFG.qi.list[0]});out.push(...qiSegs(false))}
+  return{segs:out,kind:c?"day":has("qi")&&!has("st")?"qi":"mix"}};
+ const NM={cal:"Calisthenics",qi:"Qigong",st:"Stretching"};
+ const upd=()=>{const pl=PLAN(sel),{segs}=composed(),tot=segs.reduce((a,g)=>a+(g.ty==="prep"?0:g.dur),0);
+  const dc=()=>{const pl=PLAN(sel),L=pl.main?pl.main.list:pl.mob.map(m=>m[0]),f=L.find(id=>EX[id].ph);
+  T("dcImg",f?`<img src="img/${EX[f].ph}_0.jpg" alt="">`:"",1);T("dcT",$("hTitle").textContent);T("dcTag",DAYS[sel][0]+" "+dateOf(sel).getDate()+(pl.main?" · Scheda "+DAYS[sel][2]:" · Recupero"))};
+ new MutationObserver(dc).observe($("hStats"),{childList:true,subtree:true,characterData:true});dc();
+ const ARTS=[["bjj","BJJ"],["thai","Muay Thai"],["mma","MMA"],["boxe","Boxe"]];
+ const AS=()=>store.get("arts",{});
+ const sheet=$("artSheet");
+ let curK=null,cur=null;
+ const drawC=()=>{$("artC").innerHTML=[["tr","Allenamento InFormaYeah"],...ARTS].map(([k,n])=>`<button data-a="${k}" aria-pressed="${cur.has(k)}">${n}</button>`).join("")};
+ const closeA=()=>{sheet.hidden=true};
+ document.addEventListener("click",e=>{if(sheet.hidden)return;const x=e.target.closest("#artX");if(x||e.target===sheet){closeA();return}const b=e.target.closest("#artC [data-a]");if(b&&cur){const k=b.dataset.a;cur.has(k)?cur.delete(k):cur.add(k);drawC()}},true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeA()});
+ $("artOk").onclick=()=>{const lg=LOG(),as=AS(),dt=new Date(curK.y,curK.m,curK.d),k=ymd(dt);
+  if(cur.has("tr"))lg[k]={w:(lg[k]&&lg[k].w)||DAYS[(dt.getDay()+6)%7][2],done:true};else delete lg[k];
+  const ar=[...cur].filter(x=>x!=="tr");if(ar.length)as[k]=ar;else delete as[k];
+  store.set("log",lg);store.set("arts",as);closeA();renderWeek();renderMonth()};
+ $("mon").addEventListener("click",e=>{const c=e.target.closest(".c:not(.o)");if(!c)return;const d=parseInt(c.textContent,10),dt=new Date(cm.getFullYear(),cm.getMonth(),d);
+  if(dt>new Date()){showToast("Quel giorno deve ancora arrivare.");return}
+  const k=ymd(dt),lg=LOG(),as=AS();cur=new Set([...(lg[k]&&lg[k].done?["tr"]:[]),...(as[k]||[])]);curK={y:dt.getFullYear(),m:dt.getMonth(),d};
+  $("artT").textContent=DAYS[(dt.getDay()+6)%7][0]+" "+d+" "+MESI[dt.getMonth()];drawC();sheet.hidden=false});
+ const deco=()=>{const as=AS(),y=cm.getFullYear(),m=cm.getMonth();let na=0;
+  document.querySelectorAll("#mon .c:not(.o)").forEach(c=>{const d=parseInt(c.textContent,10),k=ymd(new Date(y,m,d)),a=as[k];
+   if(a&&a.length){na++;c.classList.add("ax");if(!c.querySelector(".at"))c.insertAdjacentHTML("beforeend",`<em class="at">${a.map(x=>({bjj:"BJJ",thai:"THAI",mma:"MMA",boxe:"BOXE",altro:"ALTRO",chi:"CHI"})[x]).join(" ")}</em>`)}});
+  const n=document.querySelectorAll("#mon .c.f,#mon .c.s").length;
+  const t=n+(n===1?" allenamento":" allenamenti")+(na?" · "+na+(na===1?" giorno di sport":" giorni di sport"):"");if($("cCnt2").textContent!==t)$("cCnt2").textContent=t};
+ new MutationObserver(deco).observe($("mon"),{childList:true});deco();
+ $("sndTest").onclick=()=>{audioOn();const was=tgSnd.checked;tgSnd.checked=true;[0,1,2,3].forEach(i=>beep(784,.12,.35,"square",i*.35));beep(1046,.3,.35,"square",1.45);tgSnd.checked=was;setTimeout(()=>sayNow(CFG.key==="chanel"?"Ciao Chanel, la voce funziona.":"La voce funziona."),2100);
+  setTimeout(()=>showToast(ac&&ac.state==="running"?"Se non hai sentito niente: controlla volume e modalità silenziosa.":"Audio bloccato dal browser: tocca di nuovo il pulsante."),2600)};
+ document.querySelectorAll("[data-mx]").forEach(b=>{const k=b.dataset.mx;b.setAttribute("aria-pressed",has(k)&&(k!=="cal"||calOK()));b.disabled=k==="cal"&&!calOK()});
+  T("mdCal",segs.length?fmtMin(tot):"—");
+  const parts=["cal","st","qi"].filter(k=>has(k)&&(k!=="cal"||calOK()));
+  T("mdMix",parts.length?parts.map(k=>NM[k]).join(" + "):"scegli almeno un'attività");
+  const det=parts.map(k=>k==="cal"?$("hTitle").textContent+" "+($("hStats").querySelector("b")||{}).textContent:k==="qi"?"Qigong fase "+(QS().p+1)+" "+(($("qMin")||{}).textContent||""):"Stretching "+Math.round(STL.reduce((a,m)=>a+m[1],0)/60)+" min");
+  T("mdCalT",DAYS[sel][0]+(det.length?" · "+det.join(" · "):"")+(calOK()?"":". Oggi niente scheda: è recupero."));
+  const ids=[...(parts.includes("cal")?pl.main.list:[]),...(parts.includes("st")?STL.map(m=>m[0]):[]),...(parts.includes("qi")?CFG.qi.list:[])].filter(id=>EX[id].ph);
+  const pick=[];parts.forEach(k=>{const L=k==="cal"?pl.main.list:k==="st"?STL.map(m=>m[0]):CFG.qi.list;const f=L.find(id=>EX[id].ph);if(f)pick.push(f)});
+  T("mdAv",pick.map(id=>`<img src="img/${EX[id].ph}_0.jpg" alt="">`).join(""),1);
+  const b=$("hStats").querySelector("b");T("mdCalD",pl.main?(b?b.textContent:""):"riposo");T("mdCalS",pl.main?"Scheda del giorno: "+$("hTitle").textContent:"Oggi è recupero: prossima scheda domani");
+  if(CFG.qi){T("mdQi",($("qMin").textContent||"").trim());T("mdQiS","Fase "+(QS().p+1)+" · "+CFG.qi.P[QS().p][0])}
+  T("mdSt",Math.round(STL.reduce((a,m)=>a+m[1],0)/60)+" min")};
+ document.querySelectorAll("[data-mx]").forEach(b=>b.onclick=()=>{const k=b.dataset.mx;mix=has(k)?mix.filter(x=>x!==k):[...mix,k];store.set("mix",mix);upd()});
+ $("start").onclick=()=>{const {segs,kind}=composed();if(!segs.length){showToast("Scegli almeno un'attività.");return}startSes(segs,kind)};
+ new MutationObserver(upd).observe($("hStats"),{childList:true,subtree:true,characterData:true});if($("qMin"))new MutationObserver(upd).observe($("qMin"),{childList:true,characterData:true,subtree:true});upd();
+ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>$("start").click());
+ document.querySelectorAll(".rail").forEach(r=>{const n=document.createElement("div");n.className="rnav";n.innerHTML='<button aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><button aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg></button>';
+  const [p,x]=n.children;p.onclick=()=>r.scrollBy({left:-366,behavior:"smooth"});x.onclick=()=>r.scrollBy({left:366,behavior:"smooth"});r.after(n)});
+ const cal=$("mon").closest("section");if(cal)cal.id="calSec";
+ const vt=document.querySelector(".vt");const sv=()=>vt.setAttribute("aria-pressed",tgVoc.checked);vt.setAttribute("role","button");vt.tabIndex=0;
+ vt.onclick=()=>{tgVoc.checked=!tgVoc.checked;tgVoc.dispatchEvent(new Event("change"));sv()};tgVoc.addEventListener("change",sv);sv();
+})();
+
+(()=>{const DISC={"yjj": ["Yi Jin Jing", "YJJ"], "chen": ["Chen Tai Chi", "CHEN"], "sjg": ["Shaolin Ji Ben Gong", "SHAOLIN"], "bgz": ["Baguazhang", "BAGUA"], "xyq": ["Xing Yi Quan", "XING YI"], "zz": ["Yiquan / Zhan Zhuang", "YIQUAN"]},CATS=["Dynamic Qigong", "Martial Mobility", "Shaolin Strength", "Stance Training", "Spiral Movement", "Balance & Coordination", "Internal Strength", "Full Body Flow"],LIB=[{"id": "yjj12", "n": "Yi Jin Jing · 12 movimenti", "d": "yjj", "c": "Dynamic Qigong", "l": 2, "i": 2, "m": 8, "desc": "La versione Shaolin del classico della trasformazione di muscoli e tendini: allunghi attivi sotto tensione, prese isometriche e respiro lungo.", "ben": "Mobilità attiva di spalle, colonna e anche; tensione controllata; respirazione.", "cue": "Allunga mentre spingi: tendini sotto tensione, respiro lento, ogni posizione tenuta per tre respiri.", "v": "GvQUttWLVWc", "va": "Shaolin Temple Europe", "fig": "Two Hands Hold Up the Sky", "neck": "Nelle flessioni in avanti e in Nove Demoni non tirare la testa con le mani: collo lungo, sguardo neutro."}, {"id": "yjjs", "n": "Yi Jin Jing · ritmo lento", "d": "yjj", "c": "Dynamic Qigong", "l": 1, "i": 1, "m": 5, "desc": "La forma Health Qigong da seguire passo passo: stessa struttura dei 12 movimenti, tempi più distesi.", "ben": "Attivazione mattutina, coordinazione respiro-movimento, scioglimento delle articolazioni.", "cue": "Segui il ritmo del video, movimenti continui, espira quando apri e spingi.", "v": "WbIDzfd_kVY", "va": "Tai Chi United", "fig": "Drawing the Bow", "neck": "Salta le inclinazioni del collo: muovi solo braccia e busto."}, {"id": "chwu", "n": "Riscaldamento Chen Taijiquan", "d": "chen", "c": "Martial Mobility", "l": 1, "i": 1, "m": 4, "desc": "Rotazioni di vita, anche e ginocchia e oscillazioni delle braccia come le insegna Chen Huixian prima della forma.", "ben": "Prepara anche e ginocchia alle posizioni basse, scioglie la colonna toracica.", "cue": "Il movimento parte dalla vita, le braccia seguono. Ginocchia morbide, peso che passa da una gamba all'altra.", "v": "Rg6GmkNaM2Y", "va": "Chen Huixian · KCTaiji", "alt": "9A1_l6LNGZ0", "fig": "Torso Twists"}, {"id": "ztt", "n": "Zheng Ti Tui · calcio in estensione", "d": "sjg", "c": "Martial Mobility", "l": 2, "i": 3, "m": 4, "desc": "Il calcio frontale a gamba tesa del Ji Ben Gong: allungamento dinamico della catena posteriore con busto eretto.", "ben": "Flessibilità attiva dei femorali, forza delle anche, postura.", "cue": "Gamba tesa, punta tirata, busto dritto. Sali veloce, scendi controllato. Alterna le gambe camminando.", "v": "YBG-wEO4pag", "va": "YaoWenStudio", "fig": "Leg Swings", "sw": true}, {"id": "jbg", "n": "Ji Ben Gong · passi e posizioni", "d": "sjg", "c": "Shaolin Strength", "l": 1, "i": 2, "m": 4, "desc": "Le basi Shaolin in movimento: passaggi tra posizione dell'arco, del cavallo e passi in avanti.", "ben": "Forza delle gambe, transizioni pulite, resistenza.", "cue": "Ogni passo arriva in una posizione bassa e stabile. Anche basse, schiena dritta, pugni alla vita.", "v": "VVWAXrte93E", "va": "YaoWenStudio", "fig": "Alternating Reverse Lunges"}, {"id": "mabu", "n": "Ma Bu · posizione del cavallo", "d": "sjg", "c": "Stance Training", "l": 1, "i": 3, "m": 4, "desc": "La posizione fondamentale Shaolin: piedi larghi e paralleli, cosce verso l'orizzontale, tenuta isometrica.", "ben": "Forza isometrica di quadricipiti e glutei, radicamento, tenuta mentale.", "cue": "Piedi paralleli, ginocchia in fuori sopra le punte, bacino sotto, petto aperto. Tieni e respira basso.", "v": "x-UGL8FRmsM", "va": "KUNGFU.LIFE", "fig": "Slow Squats"}, {"id": "gongbu", "n": "Gong Bu · posizione dell'arco", "d": "sjg", "c": "Stance Training", "l": 1, "i": 2, "m": 4, "desc": "Gamba avanti piegata, gamba dietro tesa e radicata: la posizione d'attacco di tutto il kung fu.", "ben": "Forza delle gambe, mobilità del flessore dell'anca, allineamento.", "cue": "Ginocchio avanti sopra il piede, gamba dietro tesa, tallone a terra. Anche frontali. Cambia lato a metà.", "v": "WjDSrHqPuKA", "va": "Wudang Way", "fig": "Alternating Reverse Lunges", "sw": true}, {"id": "wubu", "n": "Wu Bu Quan · forma delle cinque posizioni", "d": "sjg", "c": "Shaolin Strength", "l": 2, "i": 3, "m": 5, "desc": "La prima forma Shaolin: lega arco, cavallo, posizione vuota, accovacciata e incrociata in una sequenza.", "ben": "Transizioni dinamiche, forza e flessibilità, memoria motoria.", "cue": "Ripeti la forma lenta e bassa, poi a velocità piena. Ogni posizione deve fermarsi netta.", "v": "2F_4JKcmPX0", "va": "Shi Heng Yi", "alt": "aUQsrTWyk54", "fig": "Alternating Reverse Lunges"}, {"id": "zzhy", "n": "Zhan Zhuang · abbracciare l'albero", "d": "zz", "c": "Stance Training", "l": 1, "i": 1, "m": 3, "desc": "Il palo in piedi: ginocchia morbide, braccia arrotondate davanti al petto, immobilità attiva.", "ben": "Stabilità, allineamento, controllo del corpo, calma sotto sforzo.", "cue": "Piedi alla larghezza delle spalle, ginocchia sbloccate, braccia come intorno a un tronco. Spalle giù, respiro lento.", "v": "PA1UphVWXks", "va": "Wudang Way", "fig": "Zhan Zhuang – Holding the Tree"}, {"id": "cbz", "n": "Cheng Bao Zhuang · Yiquan", "d": "zz", "c": "Internal Strength", "l": 2, "i": 2, "m": 4, "desc": "La posizione fondamentale dello Yiquan: sostenere e abbracciare, con tensioni opposte in tutte le direzioni.", "ben": "Forza isometrica globale, connessione del corpo, struttura.", "cue": "Immagina di sostenere e abbracciare insieme: spingi in fuori e tira in dentro senza muoverti.", "v": "xCVUojtpS80", "va": "Yiquan Park", "fig": "Zhan Zhuang – Holding the Tree"}, {"id": "santi", "n": "San Ti Shi · postura della trinità", "d": "xyq", "c": "Stance Training", "l": 2, "i": 2, "m": 4, "desc": "La posizione madre dello Xing Yi: peso 70/30 sulla gamba dietro, braccio avanti in linea con naso e piede.", "ben": "Radicamento, allineamento, forza delle gambe, base di ogni pugno Xing Yi.", "cue": "Peso sulla gamba dietro, ginocchia che si chiudono, mano avanti all'altezza del petto. Cambia lato a metà.", "v": "InxyCGCEn4g", "va": "Mu Shin Martial Culture", "fig": "Zhan Zhuang – Holding the Tree", "sw": true}, {"id": "csr1", "n": "Chan Si Gong · avvolgimento a una mano", "d": "chen", "c": "Spiral Movement", "l": 1, "i": 2, "m": 4, "desc": "L'avvolgimento della seta: la mano disegna un cerchio guidato da vita e trasferimento di peso.", "ben": "Spirale dalla gamba alla mano, mobilità delle anche, coordinazione.", "cue": "Posizione bassa, il peso passa da un piede all'altro e la vita gira: la mano segue, non guida. Cambia lato a metà.", "v": "5VFraAKfdKI", "va": "Tai Chi School", "fig": "Cloud Hands – Yun Shou", "sw": true}, {"id": "csr2", "n": "Chan Si Gong · avvolgimento a due mani", "d": "chen", "c": "Spiral Movement", "l": 2, "i": 2, "m": 4, "desc": "Due mani che si alternano in cerchi opposti: il corpo intero gira come una molla.", "ben": "Coordinazione bilaterale, rotazione della colonna, gambe forti in posizione bassa.", "cue": "Scendi un po' più basso a ogni giro. Spalle rilassate, gomiti pesanti, movimento continuo.", "v": "gqlofgqMMtA", "va": "Center Life Balance", "fig": "Cloud Hands – Yun Shou"}, {"id": "spc", "n": "Dan Huan Zhang · cambio di palmo singolo", "d": "bgz", "c": "Spiral Movement", "l": 2, "i": 2, "m": 4, "desc": "Il primo dei palmi madre del Bagua: camminando sul cerchio il corpo si avvita e cambia direzione.", "ben": "Rotazione, cambi di direzione, coordinazione mani-piedi.", "cue": "Cammina sul cerchio, avvita il busto verso il centro, chiudi il passo e cambia direzione. Cambia lato a metà.", "v": "Ar7aITZKMjI", "va": "Sonny Mannon Kung Fu", "fig": "Thoracic Rotations", "sw": true}, {"id": "tangni", "n": "Tang Ni Bu · camminata nel cerchio", "d": "bgz", "c": "Balance & Coordination", "l": 1, "i": 2, "m": 6, "desc": "La pratica centrale del Baguazhang: camminare in cerchio bassi, con il busto girato verso il centro.", "ben": "Equilibrio dinamico, forza delle gambe, resistenza, concentrazione.", "cue": "Ginocchia piegate, piedi che scivolano rasoterra, busto e mani verso il centro. Cambia verso a metà.", "v": "3m4dPIv10E4", "va": "Sonny Mannon Kung Fu", "alt": "ZAwXBpetoeI", "fig": "Cloud Hands – Yun Shou", "sw": true}, {"id": "kbbb", "n": "Kou Bu · Bai Bu", "d": "bgz", "c": "Balance & Coordination", "l": 2, "i": 2, "m": 4, "desc": "I passi a chiudere e ad aprire del Bagua: le rotazioni rapide che permettono di girare intorno all'avversario.", "ben": "Agilità, anche mobili, equilibrio nei cambi di direzione.", "cue": "Kou Bu: punta del piede verso l'interno. Bai Bu: verso l'esterno. Gira sul posto senza alzarti.", "v": "MvYm8iT1uHE", "va": "Flying Tortoise Kung Fu", "fig": "Hip Circles"}, {"id": "rooster", "n": "Jin Ji Du Li · gallo d'oro su una gamba", "d": "chen", "c": "Balance & Coordination", "l": 1, "i": 2, "m": 4, "desc": "Il ginocchio sale con la mano opposta: equilibrio su una gamba, tenuto e poi alternato.", "ben": "Equilibrio, stabilità di caviglia e anca, forza della gamba d'appoggio.", "cue": "Sali lento sul ginocchio, mano opposta in alto, tieni tre respiri e scendi controllato. Cambia gamba a metà.", "v": "JqGI-LW0Oq4", "va": "Perth Tai Chi Academy", "fig": "High Knees", "sw": true}, {"id": "piquan", "n": "Pi Quan · pugno che fende", "d": "xyq", "c": "Internal Strength", "l": 2, "i": 2, "m": 4, "desc": "Il primo dei cinque elementi dello Xing Yi (metallo): sale e taglia in avanti, passo dopo passo.", "ben": "Generazione della forza dalle gambe, coordinazione, radicamento in movimento.", "cue": "Parti da San Ti, avanza col piede davanti e fendi verso il basso. Gambe e mani arrivano insieme.", "v": "96bgS0SPE_k", "va": "Mu Shin Martial Culture", "fig": "Drawing the Bow", "sw": true}, {"id": "bengquan", "n": "Beng Quan · pugno che sfonda", "d": "xyq", "c": "Internal Strength", "l": 2, "i": 3, "m": 4, "desc": "L'elemento legno: pugno dritto dal centro, con il passo che segue e spinge.", "ben": "Esplosività, potenza lineare, struttura del pugno.", "cue": "Pugno verticale dal centro, piede dietro che segue subito. Esplodi ed espira, poi rilassa.", "v": "Q2UABZtl01s", "va": "Mu Shin Martial Culture", "fig": "Drawing the Bow"}, {"id": "shili", "n": "Shi Li · prova della forza", "d": "zz", "c": "Internal Strength", "l": 3, "i": 2, "m": 3, "desc": "Dopo il palo, lo Yiquan aggiunge movimenti lentissimi in cui si sente la resistenza dell'aria in ogni direzione.", "ben": "Forza connessa, controllo, passaggio dalla stasi al movimento.", "cue": "Muovi le braccia lentissimo come dentro l'acqua densa. Avanti e indietro, senza perdere la struttura.", "v": "piysCIUHilc", "va": "Yiquan Park", "fig": "Opening the Qi"}, {"id": "fajin", "n": "Fa Jin · rilascio esplosivo Chen", "d": "chen", "c": "Internal Strength", "l": 3, "i": 3, "m": 3, "desc": "Il rilascio di forza del Taijiquan Chen: da completamente morbido a esplosivo in un istante, partendo dalle anche.", "ben": "Potenza, velocità, coordinazione di gambe, vita e braccia.", "cue": "Carica morbido, poi scatta da anche e vita, espira corto e torna subito rilassato. Pochi colpi, di qualità.", "v": "zXED1jRzNyk", "va": "David Bao", "fig": "Torso Twists", "neck": "La testa resta ferma sopra la colonna: nessuno scatto o frustata del collo."}, {"id": "wuxing", "n": "Wu Xing Lian Huan Quan", "d": "xyq", "c": "Full Body Flow", "l": 3, "i": 3, "m": 6, "desc": "La forma che lega i cinque elementi dello Xing Yi in una sequenza continua avanti e indietro.", "ben": "Resistenza, potenza ripetuta, coordinazione, memoria della forma.", "cue": "Ogni elemento arriva netto e radicato, poi scorre nel successivo. Gira e ripeti.", "v": "PIJEc9apiiE", "va": "ukguy", "fig": "Drawing the Bow"}, {"id": "laojia", "n": "Laojia Yi Lu · prima parte", "d": "chen", "c": "Full Body Flow", "l": 2, "i": 2, "m": 8, "desc": "La prima forma tradizionale del Taijiquan Chen, i primi movimenti da seguire con il video.", "ben": "Spirale continua, posizioni basse, trasferimenti di peso, fa jin nella forma.", "cue": "Segui il video, resta basso, ogni movimento parte dalla vita.", "v": "Qoz_Rd3nxpo", "va": "Courtyard Tai Chi", "alt": "ZnOOnqAwr_o", "fig": "Cloud Hands – Yun Shou"}, {"id": "bgflow", "n": "Bagua flow per principianti", "d": "bgz", "c": "Full Body Flow", "l": 2, "i": 2, "m": 6, "desc": "Una sequenza Bagua che lega camminata nel cerchio, cambi di palmo e rotazioni.", "ben": "Coordinazione globale, rotazioni, equilibrio in movimento.", "cue": "Continuo e circolare: non fermarti, resta basso nei giri.", "v": "lRy26WXaGdA", "va": "Sonny Mannon Kung Fu", "fig": "Thoracic Rotations"}],ROUT=[{"id": "morning", "n": "Morning Chi", "m": 10, "k": "mix", "desc": "Sveglia articolazioni, spirale e postura in dieci minuti.", "it": [["yjjs", 4], ["csr1", 3], ["zzhy", 3]]}, {"id": "express", "n": "Strong Chi Express", "m": 15, "k": "mix", "desc": "Tutto il metodo in breve: mobilità, posizione, spirale, cerchio e pugno.", "it": [["chwu", 2], ["mabu", 3], ["csr2", 3], ["tangni", 3], ["piquan", 3], ["zzhy", 1]]}, {"id": "shaolin", "n": "Shaolin Conditioning", "m": 20, "k": "one", "desc": "Ji Ben Gong puro: calci, posizioni e la forma delle cinque posizioni.", "it": [["jbg", 4], ["ztt", 4], ["mabu", 4], ["gongbu", 3], ["wubu", 5]]}, {"id": "mobility", "n": "Martial Mobility Flow", "m": 25, "k": "mix", "desc": "Anche, colonna e caviglie da tre stili diversi, sempre in movimento.", "it": [["chwu", 5], ["ztt", 4], ["csr1", 4], ["spc", 4], ["kbbb", 4], ["rooster", 4]]}, {"id": "internal", "n": "Internal Strength", "m": 20, "k": "mix", "desc": "Isometria, struttura e potenza: San Ti, pugni Xing Yi, Yiquan e fa jin.", "it": [["santi", 4], ["piquan", 4], ["bengquan", 3], ["cbz", 4], ["shili", 3], ["fajin", 2]]}, {"id": "warrior", "n": "Warrior Flow", "m": 40, "k": "mix", "desc": "La sessione completa: qigong, posizioni Shaolin, spirale Chen, cerchio Bagua, Yi Jin Jing e palo.", "it": [["yjjs", 5], ["mabu", 4], ["gongbu", 4], ["csr1", 4], ["csr2", 4], ["tangni", 8], ["yjj12", 8], ["zzhy", 3]]}];
+ const L=Object.fromEntries(LIB.map(e=>[e.id,e]));
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+ const figId=n=>Object.keys(EX).find(k=>EX[k].n===n);
+ CFG.PH.chi="Strong Chi";
+ LIB.forEach(e=>{const f=EX[figId(e.fig)]||{};EX["x_"+e.id]={...f,n:e.n,cue:e.cue,m:DISC[e.d][0],vid:"https://www.youtube.com/watch?v="+e.v,ph:undefined,sw:e.sw?"lato":undefined,br:undefined,qi:undefined,cr:undefined}});
+ const G=(k,d)=>store.get(k,d),P=(k,v)=>store.set(k,v);
+ let fav=G("chiFav",[]),flow=G("chiFlow",[]),flows=G("chiFlows",[]),hist=G("chiHist",[]);
+ const F={d:"",c:"",dur:"",i:"",l:"",fav:false};
+ const dots=n=>`<span class="dots">${[1,2,3].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</span>`;
+ const LV=["","Base","Intermedio","Avanzato"],IN=["","Leggera","Media","Alta"];
+ const stage=()=>{const n=hist.length;return n<10?0:n<25?1:2};
+ const STG=[["Fondamenta","Posizioni alte e spirali lente: costruisci struttura e respiro.",10],["Radicamento","Posizioni più basse e tenute più lunghe. Entrano i pugni Xing Yi.",25],["Potenza","Fa jin, Shi Li e forme complete. Qualità prima della quantità.",50]];
+ /* filters */
+ const fdef=[["d","Disciplina",[["","Tutte"],...Object.entries(DISC).map(([k,v])=>[k,v[0]])]],["c","Categoria",[["","Tutte"],...CATS.map(c=>[c,c])]],["dur","Durata",[["","Tutte"],["s","fino a 4 min"],["m","5–6 min"],["l","8+ min"]]],["i","Intensità",[["","Tutte"],["1","Leggera"],["2","Media"],["3","Alta"]]],["l","Livello",[["","Tutti"],["1","Base"],["2","Intermedio"],["3","Avanzato"]]]];
+ const drawFil=()=>{$("chiFil").innerHTML=fdef.map(([k,lab,opts])=>`<div class="chirow"><span>${lab}</span>${opts.map(([v,t])=>`<button class="chif" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${F[k]===v}">${esc(t)}</button>`).join("")}${k==="d"?`<button class="chif" data-fk="fav" aria-pressed="${F.fav}">★ Preferiti</button>`:""}</div>`).join("")};
+ const match=e=>(!F.d||e.d===F.d)&&(!F.c||e.c===F.c)&&(!F.i||e.i==F.i)&&(!F.l||e.l==F.l)&&(!F.dur||(F.dur==="s"?e.m<=4:F.dur==="m"?e.m>4&&e.m<8:e.m>=8))&&(!F.fav||fav.includes(e.id));
+ const card=e=>`<article class="chic"><div class="ct"><span>${esc(DISC[e.d][1])} · ${esc(e.c)}</span><span>${e.m} min</span></div><h4>${esc(e.n)}</h4><p>${esc(e.desc)}</p>${e.neck?`<span class="chiwarn">Nota collo nella scheda</span>`:""}${e.l>stage()+1?`<span class="chiwarn">Consigliato più avanti</span>`:""}<div class="chim"><span>Livello ${dots(e.l)}</span><span>Intensità ${dots(e.i)}</span></div><div class="chiact"><button class="chiplay" data-cx="${e.id}">Scheda e video</button><button class="chiadd" data-ca="${e.id}" aria-label="Aggiungi al flow">+</button><button class="chifav" data-cf="${e.id}" aria-pressed="${fav.includes(e.id)}" aria-label="Preferito">★</button></div></article>`;
+ const drawLib=()=>{const r=LIB.filter(match);$("chiCount").textContent=r.length+(r.length===1?" esercizio":" esercizi");$("chiGrid").innerHTML=r.map(card).join("")||`<p class="chiempty">Nessun esercizio con questi filtri.</p>`};
+ /* routines */
+ const rtot=it=>it.reduce((a,[,m])=>a+m,0);
+ const rcard=r=>`<article class="chir"><span class="kind ${r.k}">${r.k==="mix"?"Combinazione moderna di discipline diverse":"Selezione da un'unica disciplina · non è una forma tradizionale"}</span><h4>${esc(r.n)} · ${r.m} min</h4><p style="margin:0;color:#b4b4b9;font-size:14.5px">${esc(r.desc)}</p><ol>${r.it.map(([id,m])=>`<li><b>${m}′</b><div>${esc(L[id].n)}<br><span>${esc(DISC[L[id].d][0])}</span></div><button class="chiadd" data-cx="${id}" aria-label="Scheda ${esc(L[id].n)}" style="width:34px;height:34px;font-size:14px">▶</button></li>`).join("")}</ol><div class="chibtns"><button class="lpill xl" data-cr="${r.id}">Avvia <i><svg viewBox="0 0 24 24"><path d="M8 6h10v10h-2V9.4l-9.3 9.3-1.4-1.4L14.6 8H8z"/></svg></i></button><button class="chighost" data-cc="${r.id}">Copia nei miei flow</button></div></article>`;
+ const drawRout=()=>{$("chiRoutL").innerHTML=ROUT.map(rcard).join("")};
+ /* today */
+ const todayR=()=>{const st=stage(),wd=(new Date().getDay()+6)%7;const plan=[["morning","express","morning","mobility","express","shaolin","warrior"],["express","internal","morning","shaolin","mobility","internal","warrior"],["internal","shaolin","express","warrior","mobility","internal","warrior"]][st];return ROUT.find(r=>r.id===plan[wd])};
+ const drawToday=()=>{const r=todayR();$("chiToday").innerHTML=`<div class="chitd"><div><small>Strong Chi di oggi · fase ${STG[stage()][0]}</small><h3>${esc(r.n)} · ${r.m} min</h3><p>${esc(r.desc)} ${r.k==="mix"?"Combinazione moderna.":""}</p></div><button class="lpill xl" data-cr="${r.id}">Allenati <i><svg viewBox="0 0 24 24"><path d="M8 6h10v10h-2V9.4l-9.3 9.3-1.4-1.4L14.6 8H8z"/></svg></i></button><div class="chibands">${r.it.map(([,m])=>`<i style="flex:${m}"></i>`).join("")}</div></div>`};
+ /* flows */
+ const drawFlow=()=>{$("chiFlowN").textContent=flow.length?"("+flow.length+")":"";$("chiEmpty").hidden=!!flow.length;$("chiFlowTot").textContent=rtot(flow)+" min";
+  $("chiSteps").innerHTML=flow.map(([id,m],k)=>`<li><div class="nm">${esc(L[id].n)}<small>${esc(DISC[L[id].d][0])} · ${esc(L[id].c)}</small></div><div class="ctl2"><button data-fm="${k}" data-dv="-1" aria-label="Meno un minuto">−</button><output>${m} min</output><button data-fm="${k}" data-dv="1" aria-label="Più un minuto">+</button><button data-fu="${k}" aria-label="Sposta su">↑</button><button data-fr="${k}" aria-label="Rimuovi">×</button></div></li>`).join("");
+  $("chiSaved").innerHTML=flows.map((f,k)=>`<div class="chisv"><b>${esc(f.n)}</b><small>${rtot(f.it)} min · ${f.it.length} esercizi · ${new Set(f.it.map(([id])=>L[id].d)).size>1?"combinazione moderna":"una disciplina"}</small><div><button data-sr="${k}">Avvia</button><button data-se="${k}">Modifica</button><button data-sd="${k}">Elimina</button></div></div>`).join("");P("chiFlow",flow)};
+ /* progress */
+ const drawProg=()=>{const mins=hist.reduce((a,h)=>a+h.m,0),st=stage(),wk=hist.filter(h=>Date.now()-h.t<7*864e5).length;const by={};hist.forEach(h=>h.it&&h.it.forEach(id=>{by[L[id]?.d]=(by[L[id]?.d]||0)+1}));
+  const goal=STG[st][2],prev=st?STG[st-1][2]:0;
+  $("chiProg").innerHTML=`<div class="chipr"><div><b>${hist.length}</b><span>sessioni Strong Chi</span></div><div><b>${mins}</b><span>minuti totali</span></div><div><b>${wk}</b><span>sessioni negli ultimi 7 giorni</span></div><div><b>${Object.keys(by).length}/6</b><span>discipline praticate</span></div></div>
+  <div class="chistage"><h4>Fase ${st+1} · ${STG[st][0]}</h4><p>${STG[st][1]}</p><div class="bar"><i style="width:${Math.min(100,(hist.length-prev)/(goal-prev)*100)}%"></i></div><p>${st<2?`${goal-hist.length} sessioni alla fase ${STG[st+1][0]}.`:"Fase massima: mantieni 3 sessioni a settimana."} Le sessioni Strong Chi compaiono anche nel calendario.</p></div>
+  ${hist.length?`<ul class="chihist">${hist.slice(-8).reverse().map(h=>`<li><span>${esc(h.n)}</span><span>${new Date(h.t).toLocaleDateString("it-IT",{day:"numeric",month:"short"})} · ${h.m} min</span></li>`).join("")}</ul>`:""}`};
+ /* sheet + video */
+ const inClaude=/claudeusercontent|claude\.ai|anthropic/.test(location.hostname)||location.protocol==="file:";
+ const vidBox=(v,title)=>inClaude?`<div class="chivid"><div class="ph"><div><b>Il video si apre su YouTube</b>L'anteprima di Claude blocca i video esterni. Nella versione installata dell'app parte qui dentro.</div></div></div>`:`<div class="chivid"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&modestbranding=1&playsinline=1" title="${esc(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+ const openX=id=>{const e=L[id];$("chiSt").textContent=e.n;$("chiSb").innerHTML=`<div class="chisb">${vidBox(e.v,e.n)}<a class="chiyt" href="https://www.youtube.com/watch?v=${e.v}" target="_blank" rel="noopener">Apri su YouTube · ${esc(e.va)}</a>${e.alt?` <a class="chiyt" style="background:#26262a;color:#fff" href="https://www.youtube.com/watch?v=${e.alt}" target="_blank" rel="noopener">Video alternativo</a>`:""}
+  <div class="chimeta"><span>${esc(DISC[e.d][0])}</span><span>${esc(e.c)}</span><span>${LV[e.l]}</span><span>Intensità ${IN[e.i]}</span><span>${e.m} min</span></div>
+  <p>${esc(e.desc)}</p><h5>Benefici</h5><p>${esc(e.ben)}</p><h5>Come si fa</h5><p>${esc(e.cue)}</p>${e.neck?`<div class="neck">${esc(e.neck)}</div>`:""}
+  <div class="chibtns" style="margin-top:16px"><button class="lpill xl" data-cs="${e.id}">Pratica ${e.m} min col timer <i><svg viewBox="0 0 24 24"><path d="M8 6h10v10h-2V9.4l-9.3 9.3-1.4-1.4L14.6 8H8z"/></svg></i></button><button class="chighost" data-ca="${e.id}">+ Aggiungi al flow</button></div></div>`;$("chiSheet").hidden=false};
+ const closeX=()=>{$("chiSheet").hidden=true;$("chiSb").innerHTML=""};
+ /* run */
+ const run=(name,it,kind)=>{if(!it.length){showToast("Il flow è vuoto.");return}closeX();const segs=[{ty:"prep",dur:10,ex:"x_"+it[0][0]}];
+  it.forEach(([id,m],k)=>{if(k)segs.push({ty:"rest",dur:10,ex:"x_"+id});segs.push({ty:"chi",dur:m*60,ex:"x_"+id,i:k+1,n:it.length})});
+  startSes(segs,"chi");S.chiName=name;S.chiIt=it.map(([id])=>id);S.chiNom=rtot(it)};
+ self.chiDone=mins=>{if(mins<Math.max(2,Math.round((S.chiNom||0)*.5))){setTimeout(()=>{$("sEndTxt").textContent=`Strong Chi · ${S.chiName} · ${mins} min. Troppo breve per contare nei progressi (serve almeno metà della durata).`},0);return}hist.push({n:S.chiName||"Strong Chi",m:mins,t:Date.now(),it:S.chiIt||[]});P("chiHist",hist);
+  const as=store.get("arts",{}),k=ymd(new Date());as[k]=[...new Set([...(as[k]||[]),"chi"])];store.set("arts",as);try{renderMonth()}catch(e){}
+  drawProg();drawToday();drawLib();setTimeout(()=>{$("sEndTxt").textContent=`Strong Chi · ${S.chiName} · ${mins} min.`},0)};
+ const routIt=id=>ROUT.find(r=>r.id===id);
+ /* events */
+ $("strongChi").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.ct){document.querySelectorAll(".chitab").forEach(x=>x.setAttribute("aria-pressed",x===b));$("chiLib").hidden=d.ct!=="lib";$("chiRout").hidden=d.ct!=="rout";$("chiFlowP").hidden=d.ct!=="flow";$("chiProg").hidden=d.ct!=="prog";if(d.ct==="prog")drawProg();return}
+  if(d.fk){if(d.fk==="fav")F.fav=!F.fav;else F[d.fk]=d.fv;drawFil();drawLib();return}
+  if(d.cx){openX(d.cx);return}
+  if(d.ca){flow.push([d.ca,L[d.ca].m]);drawFlow();showToast("Aggiunto ai miei flow: "+L[d.ca].n);return}
+  if(d.cf){fav=fav.includes(d.cf)?fav.filter(x=>x!==d.cf):[...fav,d.cf];P("chiFav",fav);drawLib();return}
+  if(d.cr){const r=routIt(d.cr);run(r.n,r.it,r.k);return}
+  if(d.cc){const r=routIt(d.cc);flow=r.it.map(x=>[...x]);$("chiFlowName").value=r.n+" (mio)";drawFlow();document.querySelector('[data-ct=flow]').click();return}
+  if(d.fm){const k=+d.fm;flow[k][1]=Math.max(1,Math.min(20,flow[k][1]+(+d.dv)));drawFlow();return}
+  if(d.fu){const k=+d.fu;if(k>0){[flow[k-1],flow[k]]=[flow[k],flow[k-1]];drawFlow()}return}
+  if(d.fr){flow.splice(+d.fr,1);drawFlow();return}
+  if(d.sr){const f=flows[+d.sr];run(f.n,f.it);return}
+  if(d.se){const f=flows[+d.se];flow=f.it.map(x=>[...x]);$("chiFlowName").value=f.n;drawFlow();return}
+  if(d.sd){flows.splice(+d.sd,1);P("chiFlows",flows);drawFlow();return}
+  if(b.id==="chiFlowRun"){run($("chiFlowName").value.trim()||"Il mio flow",flow);return}
+  if(b.id==="chiFlowSave"){if(!flow.length){showToast("Aggiungi almeno un esercizio.");return}const n=$("chiFlowName").value.trim()||"Flow "+(flows.length+1);const k=flows.findIndex(f=>f.n===n);const f={n,it:flow.map(x=>[...x])};k>-1?flows[k]=f:flows.push(f);P("chiFlows",flows);drawFlow();showToast("Flow salvato: "+n);return}
+  if(b.id==="chiFlowClear"){flow=[];$("chiFlowName").value="";drawFlow();return}
+ });
+ document.addEventListener("click",e=>{if($("chiSheet").hidden)return;if(e.target.closest("#chiX")||e.target===$("chiSheet")){closeX();return}const b=e.target.closest("#chiSheet button");if(!b)return;
+  if(b.dataset.cs){const x=L[b.dataset.cs];run(x.n,[[x.id,x.m]])}else if(b.dataset.ca){flow.push([b.dataset.ca,L[b.dataset.ca].m]);drawFlow();showToast("Aggiunto ai miei flow")}},true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("chiSheet").hidden)closeX()});
+ drawFil();drawLib();drawRout();drawToday();drawFlow();
+})();
+}
+
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
