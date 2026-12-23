@@ -779,6 +779,13 @@ body{background:var(--paper);font-family:"Inter Tight",Urbanist,system-ui,sans-s
 .chishin{max-width:760px}#chiSt,#artT{color:#fff!important}.artc button{background:#26262a!important;color:#fff!important}.artc button[aria-pressed=true]{background:var(--lime)!important;color:#111!important}
 .chivid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin:6px 0 14px}
 .chivid video{position:absolute;inset:0;width:100%;height:100%;background:#000}.chiparts{color:#8e8e94!important;font-size:13px!important;margin:-6px 0 12px!important}
+.ses.chivon #sFig,.ses.chivon #sPh{visibility:hidden}
+#chiSesV{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
+#chiSesV video,#chiSesV iframe{width:100%;aspect-ratio:16/9;height:auto;max-height:100%;border:0;border-radius:18px;background:#000}
+#chiSesV .ph{width:100%;aspect-ratio:16/9;border-radius:18px;background:#111;color:#c9c9cd;display:grid;place-items:center;text-align:center;padding:20px;font-size:14px}#chiSesV .ph b{display:block;color:#fff;font-size:17px;margin-bottom:6px}#chiSesV .ph a{color:#d4ff3a}
+.ses.chivon .pz{display:none}
+.ses.chivon .sfig{background:transparent;max-height:46vh;min-height:210px}
+@media(min-width:1040px){.ses.chivon .sin{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);column-gap:48px;max-width:1500px}.ses.chivon .sfig{max-height:none}}
 .chivid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .chivid .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#c9c9cd;font-size:14px;background:radial-gradient(circle at 50% 45%,#1f1f22,#000)}
 .chivid .ph b{display:block;color:#fff;font-size:17px;margin-bottom:6px}
@@ -1172,7 +1179,7 @@ const show=()=>{const g=S.segs[S.i],ex=EX[g.ex],ses=$("ses"),rest=g.ty==="rest"|
   const sp=$("sPh");if(ex.ph){sp.innerHTML=phHTML(ex.ph);sp.hidden=false}else sp.hidden=true;
   const tot=S.segs.reduce((s,x)=>s+x.dur,0),past=S.segs.slice(0,S.i).reduce((s,x)=>s+x.dur,0);$("sProg").style.width=(past/tot*100)+"%"};
 
-const enter=(i,fromEnd)=>{S.i=i;const g=S.segs[i],t=performance.now();S.end=fromEnd?S.end+g.dur*1000:t+g.dur*1000;S.last=99;S.sw=false;show();
+const enter=(i,fromEnd)=>{S.i=i;const g=S.segs[i],t=performance.now();S.end=fromEnd?S.end+g.dur*1000:t+g.dur*1000;S.last=99;S.sw=false;show();if(self.chiSeg)self.chiSeg(g);
   const ex=EX[g.ex];
   if(g.ty==="rest"){beep(520,.5,.22,"sine");buzz(200);say("Pausa. Prossimo: "+ex.n)}
   else if(g.ty==="prep"){say("Preparati. Si parte con "+ex.n)}
@@ -1180,7 +1187,7 @@ const enter=(i,fromEnd)=>{S.i=i;const g=S.segs[i],t=performance.now();S.end=from
   else{beep(1046,.7,.3,"square");buzz([120,60,120]);say(ex.n+". "+ex.cue)}
   tick()};
 const logDay=done=>{const lg=LOG(),k=ymd(new Date());lg[k]={w:DAYS[sel][2],done:done||(lg[k]&&lg[k].done)||false};store.set("log",lg);renderWeek();renderMonth()};
-const finish=()=>{S.run=false;setTimeout(()=>{if(!S.run&&keep)keep.pause()},3000);clearInterval(S.iv);unwake();if(S.kind==="day")logDay(true);
+const finish=()=>{S.run=false;if(self.chiSeg)self.chiSeg(null);setTimeout(()=>{if(!S.run&&keep)keep.pause()},3000);clearInterval(S.iv);unwake();if(S.kind==="day")logDay(true);
   const qmsg=S.segs.some(x=>x.ty==="qi")?regQi(!S.qiSkip,S.qiShort):"";
   const mins=Math.max(1,Math.round((performance.now()-S.t0)/60000)),L=DAYS[sel][2];if(S.kind==="chi"&&self.chiDone){self.chiDone(mins)}
   $("sEndTxt").textContent=(S.kind==="qi"?`Qigong · ${mins} min.`:`${DAYS[sel][0]} · ${L} ${colOf(L).t} · ${mins} min.`)+(qmsg?" "+qmsg:"");
@@ -1213,7 +1220,7 @@ $("bRst").onclick=()=>{if(!S.run)return;const p=S.paused;enter(S.i);if(p){S.rem=
 $("bNext").onclick=()=>{if(!S.run)return;if(S.segs[S.i].ty==="qi")S.qiSkip=true;const p=S.paused;if(S.i+1<S.segs.length){enter(S.i+1);if(p){S.rem=S.segs[S.i].dur*1000;$("sTime").textContent=fmt(S.segs[S.i].dur)}}else finish()};
 $("bPrev").onclick=()=>{if(!S.run)return;const g=S.segs[S.i],el=g.dur-(S.paused?S.rem:S.end-performance.now())/1000;
   const i=el>2||S.i===0?S.i:S.i-1;const p=S.paused;enter(i);if(p){S.rem=S.segs[i].dur*1000;$("sTime").textContent=fmt(S.segs[i].dur)}};
-const close=()=>{S.run=false;setTimeout(()=>{if(!S.run&&keep)keep.pause()},3000);clearInterval(S.iv);unwake();try{speechSynthesis.cancel()}catch(e){}
+const close=()=>{S.run=false;if(self.chiSeg)self.chiSeg(null);setTimeout(()=>{if(!S.run&&keep)keep.pause()},3000);clearInterval(S.iv);unwake();try{speechSynthesis.cancel()}catch(e){}
   if(sesFig){figs.splice(figs.indexOf(sesFig),1);sesFig=null}$("ses").hidden=true;document.body.style.overflow="";$("ses").classList.remove("cdn","paused")};
 $("sClose").onclick=()=>{if(!S.run)return close();pause();$("sDlg").hidden=false};
 $("dNo").onclick=()=>{$("sDlg").hidden=true;resume()};
@@ -1371,6 +1378,17 @@ renderAll();requestAnimationFrame(loop);
  const run=(name,it,kind)=>{if(!it.length){showToast("Il flow è vuoto.");return}closeX();const segs=[{ty:"prep",dur:10,ex:"x_"+it[0][0]}];
   it.forEach(([id,m],k)=>{if(k)segs.push({ty:"rest",dur:10,ex:"x_"+id});segs.push({ty:"chi",dur:m*60,ex:"x_"+id,i:k+1,n:it.length})});
   startSes(segs,"chi");S.chiName=name;S.chiIt=it.map(([id])=>id);S.chiNom=rtot(it)};
+ const sv=document.createElement("div");sv.id="chiSesV";sv.hidden=true;document.querySelector("#ses .sfig").appendChild(sv);
+ let curVid=null,sync=false;
+ $("bPlay").addEventListener("click",()=>setTimeout(()=>{const v=$("chiSV");if(!v||sync)return;sync=true;S.paused?v.pause():v.play().catch(()=>{});setTimeout(()=>sync=false,80)},0));
+ self.chiSeg=g=>{const id=g&&g.ty==="chi"?g.ex.slice(2):null;if(id===curVid)return;curVid=id;const ses=$("ses");
+  if(!id){sv.hidden=true;sv.innerHTML="";ses.classList.remove("chivon");return}
+  const e=L[id];ses.classList.add("chivon");sv.hidden=false;
+  if(e.files){sv.innerHTML=`<video id="chiSV" controls playsinline autoplay src="${e.files[0]}" data-k="0"></video>`;const v=$("chiSV");
+   v.onended=()=>{const k=+v.dataset.k+1;if(k<e.files.length){v.dataset.k=k;v.src=e.files[k];v.play().catch(()=>{})}};
+   v.onpause=()=>{if(sync||v.ended)return;if(S.run&&!S.paused){sync=true;$("bPlay").click();setTimeout(()=>sync=false,80)}};v.onplay=()=>{if(sync)return;if(S.run&&S.paused){sync=true;$("bPlay").click();setTimeout(()=>sync=false,80)}};v.play().catch(()=>{})}
+  else if(e.v&&!inClaude){sv.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${e.v}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${esc(e.n)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
+  else sv.innerHTML=`<div class="ph"><div><b>Qui dentro Claude YouTube è bloccato</b>Sull'app online il video parte qui. <a href="https://www.youtube.com/watch?v=${e.v}" target="_blank" rel="noopener">Apri su YouTube</a></div></div>`};
  self.chiDone=mins=>{if(mins<Math.max(2,Math.round((S.chiNom||0)*.5))){setTimeout(()=>{$("sEndTxt").textContent=`Strong Chi · ${S.chiName} · ${mins} min. Troppo breve per contare nei progressi (serve almeno metà della durata).`},0);return}hist.push({n:S.chiName||"Strong Chi",m:mins,t:Date.now(),it:S.chiIt||[]});P("chiHist",hist);
   const as=store.get("arts",{}),k=ymd(new Date());as[k]=[...new Set([...(as[k]||[]),"chi"])];store.set("arts",as);try{renderMonth()}catch(e){}
   drawProg();drawToday();drawLib();setTimeout(()=>{$("sEndTxt").textContent=`Strong Chi · ${S.chiName} · ${mins} min.`},0)};
